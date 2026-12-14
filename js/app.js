@@ -17,12 +17,20 @@
   var STORE_KEY = "tes-refleksi-v1";
 
   // ---------- Penyimpanan progres (opsional, aman jika diblokir) ----------
+  // Progres disimpan di sessionStorage: hilang otomatis saat tab/browser ditutup,
+  // sehingga orang berikutnya selalu mulai dari awal. Hasil yang sudah selesai
+  // juga dihapus saat kembali ke beranda (lihat renderHome).
+  function storage() {
+    try { return window.sessionStorage; } catch (e) { return null; }
+  }
   function loadStore() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+    try { var st = storage(); return (st && JSON.parse(st.getItem(STORE_KEY))) || {}; } catch (e) { return {}; }
   }
   function saveStore() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* abaikan */ }
+    try { var st = storage(); if (st) st.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* abaikan */ }
   }
+  // Bersihkan sisa data dari versi lama yang memakai localStorage.
+  try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* abaikan */ }
   var store = loadStore();
 
   // ---------- Utilitas ----------
@@ -101,23 +109,39 @@
     document.title = SITE.title;
     var html = '<h1>' + esc(SITE.title) + '</h1><p class="muted">' + esc(SITE.tagline) + '</p>';
     if (!TESTS.length) html += '<div class="card">Belum ada tes yang dimuat.</div>';
+    // Kembali ke beranda = sesi selesai: hapus tes yang sudah tuntas
+    // (beserta nama) supaya orang berikutnya tidak melihat hasilnya.
+    var changed = false;
+    TESTS.forEach(function (t) {
+      var st = store[t.id];
+      if (st && answeredCount(st) === t.questions.length) { delete store[t.id]; changed = true; }
+    });
+    if (changed) saveStore();
+
     TESTS.forEach(function (t) {
       var s = store[t.id];
       var done = s ? answeredCount(s) : 0;
       var total = t.questions.length;
-      var label = "Mulai tes";
-      if (s && s.started && done === total) label = "Lihat hasil";
-      else if (s && s.started && done > 0) label = "Lanjutkan (" + done + "/" + total + ")";
-      var target = (s && s.started && done === total) ? "#/tes/" + t.id + "/hasil" : "#/tes/" + t.id;
+      var inProgress = s && s.started && done > 0;
+      var label = inProgress ? "Lanjutkan (" + done + "/" + total + ")" : "Mulai tes";
+      var target = "#/tes/" + t.id;
       html += '<div class="card test-card">' +
         '<h2>' + esc(t.title) + '</h2>' +
         '<p>' + esc(t.subtitle || "") + '</p>' +
         '<div class="meta"><span>' + total + ' soal</span>' +
         (t.duration ? '<span>± ' + esc(t.duration) + '</span>' : '') + '</div>' +
-        '<div class="btn-row"><a class="btn" href="' + target + '">' + label + '</a></div>' +
-        '</div>';
+        '<div class="btn-row"><a class="btn" href="' + target + '">' + label + '</a>' +
+        (inProgress ? '<button type="button" class="btn ghost reset-test" data-id="' + esc(t.id) + '">Mulai dari awal</button>' : '') +
+        '</div></div>';
     });
     app.innerHTML = html;
+    Array.prototype.forEach.call(app.querySelectorAll(".reset-test"), function (b) {
+      b.addEventListener("click", function () {
+        delete store[b.getAttribute("data-id")];
+        saveStore();
+        renderHome();
+      });
+    });
   }
 
   // ---------- Halaman tes ----------
@@ -256,13 +280,18 @@
         (t.disclaimer ? '<p class="note avoid-break">' + esc(t.disclaimer) + '</p>' : '') +
         (t.attribution ? '<p class="note avoid-break">' + esc(t.attribution) + '</p>' : '') +
       '</div>' +
-      '<div class="btn-row no-print">' +
-        '<button type="button" class="btn" id="pdf">Unduh PDF</button>' +
-        '<button type="button" class="btn secondary" id="redo">Ulangi tes</button>' +
-        '<a class="btn ghost" href="#/">Beranda</a>' +
+      '<div class="card no-print finish-card">' +
+        '<p style="margin-top:0">Ingin menyimpan hasil ini? Unduh PDF-nya dulu. ' +
+        'Setelah kamu menekan <b>Selesai</b>, hasil akan dihapus dari perangkat ini supaya siap dipakai orang berikutnya.</p>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn" id="pdf">Unduh PDF</button>' +
+          '<button type="button" class="btn secondary" id="done">Selesai</button>' +
+          '<button type="button" class="btn ghost" id="redo">Ulangi tes</button>' +
+        '</div>' +
       '</div>';
 
     bind("pdf", function () { downloadPdf(t, s); });
+    bind("done", function () { delete store[t.id]; saveStore(); go("#/"); });
     bind("redo", function () {
       if (confirmRestart()) { var n = s.name; store[t.id] = freshState(t); store[t.id].name = n; saveStore(); go("#/tes/" + t.id); }
     });
@@ -428,7 +457,7 @@
   // ---------- Mulai ----------
   var footer = document.getElementById("footer-text");
   if (footer) footer.textContent = (SITE.author ? "Dibuat oleh " + SITE.author + ". " : "") +
-    "Jawabanmu hanya tersimpan di perangkat ini dan tidak dikirim ke mana pun.";
+    "Jawaban tidak dikirim ke mana pun, dan otomatis terhapus setelah tes selesai atau browser ditutup.";
   window.addEventListener("hashchange", route);
   route();
 })();
