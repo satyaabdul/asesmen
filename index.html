@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tes Refleksi Diri</title>
+  <meta name="description" content="Kumpulan tes refleksi diri dalam bahasa Indonesia: love language dan lainnya.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header no-print">
+    <a href="#/" class="brand">Tes Refleksi Diri</a>
+  </header>
+
+  <main id="app" class="container" aria-live="polite"></main>
+
+  <footer class="site-footer no-print">
+    <p id="footer-text"></p>
+  </footer>
+
+  <!-- Pengaturan situs: ubah sesuai kebutuhan -->
+  <script>
+    window.SITE = {
+      title: "Tes Refleksi Diri",
+      tagline: "Kenali dirimu dan orang terdekatmu lewat tes singkat berbahasa Indonesia.",
+      author: "Satya"
+    };
+    window.TESTS = [];
+  </script>
+
+  <!-- Daftar tes: tambahkan satu baris <script> untuk setiap tes baru -->
+  <script src="tests/love-language.js"></script>
+  <script src="tests/personality-plus.js"></script>
+  <!-- <script src="tests/contoh-dimensi.js"></script> -->
+
+  <!-- Library untuk membuat PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
