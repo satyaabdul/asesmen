@@ -419,7 +419,7 @@
       margin: [12, 12, 14, 12],
       filename: filename,
       image: { type: "jpeg", quality: 0.95 },
-      html2canvas: { scale: 1.6, scrollX: 0, scrollY: 0, windowWidth: 760, backgroundColor: "#ffffff" },
+      html2canvas: { scale: 1.6, scrollX: 0, scrollY: 0, backgroundColor: "#ffffff" },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       pagebreak: { mode: ["css", "legacy"], avoid: [".avoid-break", ".bar-row", "li", "h2", "h3"] }
     }).from(el).save().then(restore, function () { restore(); window.print(); });
