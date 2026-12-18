@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  var SITE = window.SITE || { title: "Tes", tagline: "", author: "" };
+  var SITE = window.SITE || { title: "Tes", tagline: "" };
   var TESTS = window.TESTS || [];
   var app = document.getElementById("app");
   var STORE_KEY = "tes-refleksi-v1";
@@ -61,6 +61,50 @@
     return new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
   }
 
+  // ---------- Tema terang/gelap ----------
+  var root = document.documentElement;
+  var THEME_KEY = "tema";
+  var darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function savedTheme() {
+    try { return window.localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+  }
+  var theme = savedTheme() || (darkQuery && darkQuery.matches ? "dark" : "light");
+  function applyTheme() {
+    root.setAttribute("data-theme", theme);
+    var b = document.getElementById("theme-toggle");
+    if (b) b.textContent = theme === "dark" ? "Mode terang" : "Mode gelap";
+  }
+  // PDF dan cetakan selalu terang.
+  function forceLight() { root.setAttribute("data-theme", "light"); }
+
+  // ---------- Warna per tes ----------
+  function rgba(hex, alpha) {
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")";
+  }
+  function toneVars(t) {
+    var th = t && t.theme;
+    if (!th) return {};
+    var dark = th.dark || th.light;
+    return {
+      "--tone": th.light, "--tone-soft": rgba(th.light, 0.1),
+      "--tone-dark": dark, "--tone-soft-dark": rgba(dark, 0.16)
+    };
+  }
+  function toneStyle(t) {
+    var v = toneVars(t);
+    return Object.keys(v).map(function (k) { return k + ":" + v[k]; }).join(";");
+  }
+  function setPage(kind, t) {
+    document.body.setAttribute("data-page", kind);
+    var v = toneVars(t);
+    ["--tone", "--tone-soft", "--tone-dark", "--tone-soft-dark"].forEach(function (k) {
+      if (v[k]) root.style.setProperty(k, v[k]); else root.style.removeProperty(k);
+    });
+    var link = document.getElementById("home-link");
+    if (link) link.hidden = kind !== "question";
+  }
+
   // ---------- State per tes ----------
   function freshState(t) {
     return {
@@ -107,6 +151,7 @@
   // ---------- Beranda ----------
   function renderHome() {
     document.title = SITE.title;
+    setPage("home", null);
     var html = '<h1>' + esc(SITE.title) + '</h1><p class="muted">' + esc(SITE.tagline) + '</p>';
     if (!TESTS.length) html += '<div class="card">Belum ada tes yang dimuat.</div>';
     // Kembali ke beranda = sesi selesai: hapus tes yang sudah tuntas
@@ -118,22 +163,26 @@
     });
     if (changed) saveStore();
 
+    html += '<div class="test-grid">';
     TESTS.forEach(function (t) {
       var s = store[t.id];
       var done = s ? answeredCount(s) : 0;
       var total = t.questions.length;
       var inProgress = s && s.started && done > 0;
-      var label = inProgress ? "Lanjutkan (" + done + "/" + total + ")" : "Mulai tes";
-      var target = "#/tes/" + t.id;
-      html += '<div class="card test-card">' +
-        '<h2>' + esc(t.title) + '</h2>' +
+      var pct = Math.round((done / total) * 100);
+      html += '<section class="test-card toned" style="' + esc(toneStyle(t)) + '">' +
+        '<h2 class="test-card-head">' + esc(t.title) + '</h2>' +
+        '<div class="test-card-body">' +
         '<p>' + esc(t.subtitle || "") + '</p>' +
         '<div class="meta"><span>' + total + ' soal</span>' +
         (t.duration ? '<span>± ' + esc(t.duration) + '</span>' : '') + '</div>' +
-        '<div class="btn-row"><a class="btn" href="' + target + '">' + label + '</a>' +
+        (inProgress ? '<div class="card-progress"><div class="progress-info"><span>' + done + ' dari ' + total + ' terjawab</span><span>' + pct + '%</span></div>' +
+          '<div class="progress"><span style="width:' + pct + '%"></span></div></div>' : '') +
+        '<div class="btn-row"><a class="btn" href="#/tes/' + esc(t.id) + '">' + (inProgress ? "Lanjutkan" : "Mulai tes") + '</a>' +
         (inProgress ? '<button type="button" class="btn ghost reset-test" data-id="' + esc(t.id) + '">Mulai dari awal</button>' : '') +
-        '</div></div>';
+        '</div></div></section>';
     });
+    html += '</div>';
     app.innerHTML = html;
     Array.prototype.forEach.call(app.querySelectorAll(".reset-test"), function (b) {
       b.addEventListener("click", function () {
@@ -148,7 +197,8 @@
   function renderTest(t) {
     var s = getState(t);
     document.title = t.title + " · " + SITE.title;
-    if (!s.started) return renderIntro(t, s);
+    if (!s.started) { setPage("intro", t); return renderIntro(t, s); }
+    setPage("question", t);
 
     var total = t.questions.length;
     var i = Math.min(s.index, total - 1);
@@ -156,11 +206,12 @@
     var done = answeredCount(s);
     var pct = Math.round((done / total) * 100);
 
-    var opts = s.order[i].map(function (optIdx) {
+    var opts = s.order[i].map(function (optIdx, pos) {
       var o = q.options[optIdx];
       var sel = s.answers[i] === optIdx ? " selected" : "";
-      return '<button type="button" class="option' + sel + '" data-opt="' + optIdx + '">' + esc(o.text) +
-        (o.note ? ' <span class="opt-note">' + esc(o.note) + '</span>' : '') + '</button>';
+      return '<button type="button" class="option' + sel + '" data-opt="' + optIdx + '">' +
+        '<span class="opt-letter">' + String.fromCharCode(65 + pos) + '</span><span class="opt-text">' + esc(o.text) +
+        (o.note ? ' <span class="opt-note">' + esc(o.note) + '</span>' : '') + '</span></button>';
     }).join("");
 
     var allDone = done === total;
@@ -168,7 +219,7 @@
       '<p class="muted small">' + esc(t.title) + '</p>' +
       '<div class="progress-info"><span>Soal ' + (i + 1) + ' dari ' + total + '</span><span>' + pct + '% terjawab</span></div>' +
       '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="card">' +
+      '<div class="card question-card' + sectionTone(t, q.section) + '">' +
         (q.section ? '<p class="section-label">' + esc(q.section) + '</p>' : '') +
         '<p class="prompt">' + esc(q.prompt || t.questionPrompt || "Mana yang lebih terasa benar buatmu?") + '</p>' +
         opts +
@@ -185,10 +236,13 @@
     Array.prototype.forEach.call(app.querySelectorAll(".option"), function (btn) {
       btn.addEventListener("click", function () {
         s.answers[i] = parseInt(btn.getAttribute("data-opt"), 10);
+        s.pdfSaved = false;
         saveStore();
         Array.prototype.forEach.call(app.querySelectorAll(".option"), function (b) { b.classList.remove("selected"); });
         btn.classList.add("selected");
         setTimeout(function () {
+          // Abaikan jika pengguna sudah pindah halaman atau soal.
+          if (!document.body.contains(btn)) return;
           if (i < total - 1) { s.index = i + 1; saveStore(); renderTest(t); }
           else if (answeredCount(s) === total) { go("#/tes/" + t.id + "/hasil"); }
           else { s.index = s.answers.indexOf(null); saveStore(); renderTest(t); }
@@ -208,6 +262,11 @@
     return window.confirm("Hapus semua jawaban dan mulai dari awal?");
   }
 
+  // Hasil dihapus begitu kembali ke beranda, jadi tanyakan dulu bila belum diunduh.
+  function confirmLeave(s) {
+    return s.pdfSaved || window.confirm("PDF hasil belum diunduh. Hasil akan dihapus dan tidak bisa dikembalikan. Tetap lanjut?");
+  }
+
   function renderIntro(t, s) {
     var steps = (t.instructions || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
     app.innerHTML =
@@ -217,7 +276,7 @@
         '<h3 style="margin-top:0">Cara mengisi</h3>' +
         (steps ? '<ul>' + steps + '</ul>' : '') +
         '<label class="field" for="nama">Nama (opsional, untuk laporan PDF)</label>' +
-        '<input type="text" id="nama" maxlength="60" placeholder="Misalnya: Satya" value="' + esc(s.name) + '">' +
+        '<input type="text" id="nama" maxlength="60" placeholder="Nama kamu" value="' + esc(s.name) + '">' +
         '<div class="btn-row"><button type="button" class="btn" id="start">Mulai tes</button>' +
         '<a class="btn ghost" href="#/">Kembali</a></div>' +
       '</div>' +
@@ -265,6 +324,7 @@
     var s = getState(t);
     if (answeredCount(s) < t.questions.length) { go("#/tes/" + t.id); return; }
     document.title = "Hasil " + t.title + " · " + SITE.title;
+    setPage("result", t);
 
     var mode = (t.scoring && t.scoring.type) || "ranking";
     var body = mode === "dimensions" ? resultDimensions(t, s) : resultRanking(t, s);
@@ -278,7 +338,7 @@
         '</div>' +
         body +
         (t.disclaimer ? '<p class="note avoid-break">' + esc(t.disclaimer) + '</p>' : '') +
-        (t.attribution ? '<p class="note avoid-break">' + esc(t.attribution) + '</p>' : '') +
+        (t.attribution ? '<p class="note avoid-break' + (t.attributionBeforeDetails ? ' no-pdf' : '') + '">' + esc(t.attribution) + '</p>' : '') +
       '</div>' +
       '<div class="card no-print finish-card">' +
         '<p style="margin-top:0">Ingin menyimpan hasil ini? Unduh PDF-nya dulu. ' +
@@ -291,10 +351,18 @@
       '</div>';
 
     bind("pdf", function () { downloadPdf(t, s); });
-    bind("done", function () { delete store[t.id]; saveStore(); go("#/"); });
+    bind("done", function () { if (!confirmLeave(s)) return; delete store[t.id]; saveStore(); go("#/"); });
     bind("redo", function () {
       if (confirmRestart()) { var n = s.name; store[t.id] = freshState(t); store[t.id].name = n; saveStore(); go("#/tes/" + t.id); }
     });
+  }
+
+  // Kelas warna untuk bagian kekuatan/kelemahan (lihat .tone-* di style.css).
+  function toneClass(tone) {
+    return tone === "strength" || tone === "weakness" ? " tone-" + tone : "";
+  }
+  function sectionTone(t, name) {
+    return toneClass(t.sectionTones && t.sectionTones[name]);
   }
 
   function explainBlock(c) {
@@ -302,12 +370,98 @@
       var inner = sec.list
         ? '<ul>' + sec.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'
         : '<p>' + esc(sec.text) + '</p>';
-      return '<div class="avoid-break">' + (sec.title ? '<h3>' + esc(sec.title) + '</h3>' : '') + inner + '</div>';
+      return '<div class="avoid-break' + toneClass(sec.tone) + '">' + (sec.title ? '<h3>' + esc(sec.title) + '</h3>' : '') + inner + '</div>';
     }).join("");
+  }
+
+  // Judul bagian dan box pertamanya dijaga tetap satu halaman di PDF.
+  function keepTogether(title, cards) {
+    if (!cards.length) return "";
+    return '<div class="avoid-break"><h2>' + esc(title) + '</h2>' + cards[0] + '</div>' + cards.slice(1).join("");
   }
 
   function catTitle(c) {
     return esc(c.name) + (c.nameEn ? ' <span class="en">(' + esc(c.nameEn) + ')</span>' : '');
+  }
+
+  // ---------- Grafik hasil (hanya di layar, tidak ikut PDF) ----------
+  function chartHtml(t, r) {
+    var type = t.chart && t.chart.type;
+    var order = (t.chart && t.chart.order) || t.categories.map(function (c) { return c.code; });
+    var cm = categoryMap(t);
+    var cats = order.map(function (code) { return cm[code]; }).filter(Boolean);
+    if (type === "radar" && cats.length > 2) return radarChart(cats, r);
+    if (type === "donut") return donutChart(cats, r);
+    return "";
+  }
+  function svgWrap(label, w, h, inner) {
+    return '<svg class="chart no-pdf" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label) + '">' + inner + '</svg>';
+  }
+  function chartLabel(x, y, anchor, lines, value) {
+    var sx = x.toFixed(1);
+    return '<text x="' + sx + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '">' +
+      lines.map(function (line, i) {
+        return '<tspan class="chart-name" x="' + sx + '" dy="' + (i ? 17 : 0) + '">' + esc(line) + '</tspan>';
+      }).join("") +
+      '<tspan class="chart-value" x="' + sx + '" dy="17">' + esc(value) + '</tspan></text>';
+  }
+  function radarChart(cats, r) {
+    var cx = 190, cy = 142, R = 82, n = cats.length;
+    function pt(i, f) {
+      var a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f];
+    }
+    function poly(fn) {
+      return cats.map(function (c, i) { return pt(i, fn(c)).map(function (v) { return v.toFixed(1); }).join(","); }).join(" ");
+    }
+    function frac(c) { return r.counts[c.code] / (r.maxes[c.code] || 1); }
+    var grid = [1 / 3, 2 / 3, 1].map(function (f) {
+      return '<polygon class="chart-grid" points="' + poly(function () { return f; }) + '"/>';
+    }).join("");
+    var axes = "", dots = "", labels = "";
+    cats.forEach(function (c, i) {
+      var end = pt(i, 1), p = pt(i, frac(c)), l = pt(i, 1.15);
+      var score = r.counts[c.code] + " / " + r.maxes[c.code];
+      var dx = l[0] - cx, dy = l[1] - cy;
+      var anchor = Math.abs(dx) < 5 ? "middle" : dx > 0 ? "start" : "end";
+      axes += '<line class="chart-grid" x1="' + cx + '" y1="' + cy + '" x2="' + end[0].toFixed(1) + '" y2="' + end[1].toFixed(1) + '"/>';
+      dots += '<circle class="chart-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="' + esc(c.color) + '">' +
+        '<title>' + esc(c.name + ": " + score) + '</title></circle>';
+      labels += chartLabel(l[0], l[1] + (dy < -R ? -18 : dy > 0 ? 12 : -12), anchor,
+        anchor === "middle" ? [c.name] : c.name.split(" "), score);
+    });
+    return svgWrap("Grafik radar skor: " + cats.map(function (c) { return c.name + " " + r.counts[c.code] + " dari " + r.maxes[c.code]; }).join(", "),
+      380, 276, grid + axes + '<polygon class="chart-area" points="' + poly(frac) + '"/>' + dots + labels);
+  }
+  function donutChart(cats, r) {
+    var cx = 176, cy = 120, R = 62, C = 2 * Math.PI * R, total = r.answered || 1;
+    var shown = cats.filter(function (c) { return r.counts[c.code] > 0; });
+    var gap = shown.length > 1 ? 2 : 0, acc = 0, rings = "", labels = [];
+    shown.forEach(function (c) {
+      var f = r.counts[c.code] / total, pct = Math.round(f * 100) + "%";
+      var mid = -Math.PI / 2 + (acc + f / 2) * 2 * Math.PI;
+      rings += '<circle class="chart-slice" cx="' + cx + '" cy="' + cy + '" r="' + R + '" stroke="' + esc(c.color) + '" stroke-dasharray="' +
+        (f * C - gap).toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(' + (acc * 360 - 90).toFixed(2) + ' ' + cx + ' ' + cy + ')">' +
+        '<title>' + esc(c.name + ": " + pct) + '</title></circle>';
+      labels.push({ c: c, pct: pct, right: Math.cos(mid) >= 0, x: cx + Math.cos(mid) * 88, y: cy + Math.sin(mid) * 88 });
+      acc += f;
+    });
+    // Beri jarak antarlabel di sisi yang sama supaya tidak bertumpuk.
+    [true, false].forEach(function (side) {
+      var list = labels.filter(function (l) { return l.right === side; }).sort(function (a, b) { return a.y - b.y; });
+      list.forEach(function (l, i) { if (i) l.y = Math.max(l.y, list[i - 1].y + 36); });
+      var over = list.length ? list[list.length - 1].y - 216 : 0;
+      if (over > 0) list.forEach(function (l) { l.y -= over; });
+      // Label yang digeser diletakkan di luar lingkaran.
+      list.forEach(function (l) {
+        var d = l.y - cy, min = Math.sqrt(Math.max(0, 88 * 88 - d * d));
+        l.x = cx + (side ? 1 : -1) * Math.max(min, 12);
+      });
+    });
+    return svgWrap("Grafik donat: " + shown.map(function (c) { return c.name + " " + Math.round((r.counts[c.code] / total) * 100) + "%"; }).join(", "),
+      352, 240, rings + labels.map(function (l) { return chartLabel(l.x, l.y - 4 + (l.y - cy) / 8, l.right ? "start" : "end", [l.c.name], l.pct); }).join("") +
+      '<text class="chart-total" x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle">' + r.answered + '</text>' +
+      '<text class="chart-value" x="' + cx + '" y="' + (cy + 22) + '" text-anchor="middle">jawaban</text>');
   }
 
   function resultRanking(t, s) {
@@ -321,9 +475,13 @@
     var headline = winners.map(function (c) { return esc(c.name); }).join(" & ");
     var sub;
     if (winners.length > 1) {
-      sub = "Kamu punya " + winners.length + " " + esc(noun.toLowerCase()) + " utama dengan skor sama kuat. Keduanya sama penting buatmu.";
+      sub = "Kamu punya " + winners.length + " " + esc(noun.toLowerCase()) + " utama dengan skor sama kuat. " +
+        (winners.length > 2 ? "Semuanya" : "Keduanya") + " sama penting buatmu.";
     } else if (second && top - r.counts[second.code] <= 1) {
-      sub = esc(winners[0].summary || "") + " Skornya sangat dekat dengan " + esc(second.name) + ", jadi keduanya sama-sama penting buatmu.";
+      var near = cats.filter(function (c) { return r.counts[c.code] === r.counts[second.code]; }).map(function (c) { return esc(c.name); });
+      var nearText = near.length > 2 ? near.slice(0, -1).join(", ") + ", dan " + near[near.length - 1] : near.join(" dan ");
+      sub = esc(winners[0].summary || "") + " Skornya sangat dekat dengan " + nearText + ", jadi " +
+        (near.length > 1 ? "semuanya" : "keduanya") + " sama-sama penting buatmu.";
     } else {
       sub = esc(winners[0].summary || "");
     }
@@ -340,24 +498,32 @@
         '<div class="bar"><span style="width:' + pct + '%;background:' + esc(c.color) + '"></span></div></div>';
     }).join("");
 
+    // Kombinasi: dua teratas jika nilai ke-2 dan ke-3 berbeda, tiga teratas jika
+    // sama persis. Kalau ke-4 ikut seri atau nilainya terlalu kecil, tidak ada
+    // kombinasi yang tampil dan hasil mengacu ke kategori utama saja.
+    function blendCard(title, n, bl) {
+      return '<div class="card avoid-break"><p class="label muted small" style="margin:0">' + esc(title) +
+        '</p><h2 style="margin-top:4px">' + cats.slice(0, n).map(function (c) { return esc(c.name); }).join(" – ") +
+        (bl.name ? ' · ' + esc(bl.name) : '') + '</h2><p>' + esc(bl.text) + '</p>' +
+        (n === 2 && t.blendNote ? '<p class="muted small">' + esc(t.blendNote) + '</p>' : '') + '</div>';
+    }
+    function blendKey(n) { return cats.slice(0, n).map(function (c) { return c.code; }).sort().join(""); }
+    function countAt(i) { return cats[i] ? r.counts[cats[i].code] : -1; }
     var blendHtml = "";
-    if (t.blends && cats.length > 1) {
-      var key = [cats[0].code, cats[1].code].sort().join("");
-      var bl = t.blends[key];
-      if (bl) {
-        blendHtml = '<div class="card avoid-break"><p class="label muted small" style="margin:0">' +
-          esc(t.blendTitle || "Kombinasi") + '</p><h2 style="margin-top:4px">' + esc(cats[0].name) + ' – ' + esc(cats[1].name) +
-          (bl.name ? ' · ' + esc(bl.name) : '') + '</h2><p>' + esc(bl.text) + '</p>' +
-          (t.blendNote ? '<p class="muted small">' + esc(t.blendNote) + '</p>' : '') + '</div>';
-      }
+    if (countAt(1) !== countAt(2)) {
+      var b2 = t.blends && cats.length > 1 && t.blends[blendKey(2)];
+      if (b2) blendHtml = blendCard(t.blendTitle || "Kombinasi", 2, b2);
+    } else if (countAt(2) !== countAt(3) && countAt(2) / (r.answered || 1) >= (t.blend3MinShare || 0)) {
+      var b3 = t.blends3 && t.blends3[blendKey(3)];
+      if (b3) blendHtml = blendCard(t.blend3Title || "Kombinasi tiga kategori", 3, b3);
     }
 
     var sectionHtml = "";
     if (t.scoring && t.scoring.bySection && r.sectionOrder.length > 1) {
-      var head = '<tr><th></th>' + r.sectionOrder.map(function (sec) { return '<th>' + esc(sec) + '</th>'; }).join("") + '<th>Total</th></tr>';
+      var head = '<tr><th></th>' + r.sectionOrder.map(function (sec) { return '<th class="' + sectionTone(t, sec).trim() + '">' + esc(sec) + '</th>'; }).join("") + '<th>Total</th></tr>';
       var bodyRows = cats.map(function (c) {
         return '<tr><td><span class="dot" style="background:' + esc(c.color) + '"></span>' + esc(c.name) + '</td>' +
-          r.sectionOrder.map(function (sec) { return '<td>' + (r.bySection[sec][c.code] || 0) + '</td>'; }).join("") +
+          r.sectionOrder.map(function (sec) { return '<td class="' + sectionTone(t, sec).trim() + '">' + (r.bySection[sec][c.code] || 0) + '</td>'; }).join("") +
           '<td><b>' + r.counts[c.code] + '</b></td></tr>';
       }).join("");
       sectionHtml = '<div class="card avoid-break"><h2 style="margin-top:0">' + esc(t.bySectionTitle || "Rincian per bagian") + '</h2>' +
@@ -366,23 +532,26 @@
     }
 
     var mainExplain = winners.map(function (c) {
-      return '<div class="card explain" style="border-top:4px solid ' + esc(c.color) + '">' +
+      return '<div class="card explain avoid-break" style="border-top:4px solid ' + esc(c.color) + '">' +
         '<h2 style="margin-top:0">' + catTitle(c) + '</h2>' + explainBlock(c) + '</div>';
-    }).join("");
+    });
 
     var others = cats.filter(function (c) { return winners.indexOf(c) === -1; }).map(function (c) {
-      return '<details class="card"><summary><span class="dot" style="background:' + esc(c.color) + '"></span>' +
+      return '<details class="card avoid-break"><summary><span class="dot" style="background:' + esc(c.color) + '"></span>' +
         catTitle(c) + ' · ' + r.counts[c.code] + ' poin</summary><div class="explain">' + explainBlock(c) + '</div></details>';
-    }).join("");
+    });
 
     return '<div class="card hero avoid-break">' +
         '<p class="label">' + esc(noun) + ' utama</p>' +
         '<p class="big">' + headline + '</p><p>' + sub + '</p></div>' +
-      '<div class="card avoid-break"><h2 style="margin-top:0">Skor lengkap</h2>' + bars + '</div>' +
-      blendHtml + sectionHtml +
+      '<div class="card avoid-break"><h2 style="margin-top:0">Skor lengkap</h2>' + chartHtml(t, r) + bars + '</div>' +
+      blendHtml +
+      // Tabel, panduan baca, dan sumber dijaga satu halaman di PDF.
+      '<div class="avoid-break">' + sectionHtml +
       (t.readingGuide ? '<p class="muted small">' + esc(t.readingGuide) + '</p>' : '') +
-      '<h2>Penjelasan hasil utamamu</h2>' + mainExplain +
-      (others ? '<h2>' + esc(t.othersTitle || "Kategori lainnya") + '</h2>' + others : '');
+      (t.attribution && t.attributionBeforeDetails ? '<p class="note avoid-break pdf-only">' + esc(t.attribution) + '</p>' : '') + '</div>' +
+      keepTogether("Penjelasan hasil utamamu", mainExplain) +
+      keepTogether(t.othersTitle || "Kategori lainnya", others);
   }
 
   function resultDimensions(t, s) {
@@ -406,15 +575,15 @@
     var typeInfo = (t.types && t.types[type]) || null;
     var letters = type.split("").map(function (code) {
       var c = cm[code];
-      return c ? '<div class="card explain"><h2 style="margin-top:0">' + esc(code) + ' · ' + catTitle(c) + '</h2>' + explainBlock(c) + '</div>' : "";
-    }).join("");
+      return c ? '<div class="card explain avoid-break"><h2 style="margin-top:0">' + esc(code) + ' · ' + catTitle(c) + '</h2>' + explainBlock(c) + '</div>' : "";
+    }).filter(Boolean);
 
     return '<div class="card hero avoid-break"><p class="label">' + esc(t.resultNoun || "tipe") + '</p>' +
         '<p class="big">' + esc(type) + (typeInfo && typeInfo.name ? ' · ' + esc(typeInfo.name) : '') + '</p>' +
         (typeInfo && typeInfo.summary ? '<p>' + esc(typeInfo.summary) + '</p>' : '') + '</div>' +
       '<div class="card"><h2 style="margin-top:0">Kecenderungan per dimensi</h2>' + rows + '</div>' +
       (typeInfo && typeInfo.sections ? '<div class="card explain">' + explainBlock(typeInfo) + '</div>' : '') +
-      '<h2>Penjelasan tiap huruf</h2>' + letters;
+      keepTogether("Penjelasan tiap huruf", letters);
   }
 
   // ---------- PDF ----------
@@ -425,6 +594,7 @@
     var details = el.querySelectorAll("details");
     var prev = Array.prototype.map.call(details, function (d) { return d.open; });
     Array.prototype.forEach.call(details, function (d) { d.open = true; });
+    forceLight();
     document.body.classList.add("pdf-mode");
     var btn = document.getElementById("pdf");
     if (btn) { btn.disabled = true; btn.textContent = "Menyiapkan PDF…"; }
@@ -432,6 +602,7 @@
     function restore() {
       Array.prototype.forEach.call(details, function (d, i) { d.open = prev[i]; });
       document.body.classList.remove("pdf-mode");
+      applyTheme();
       window.scrollTo(0, scrollBack);
       if (btn) { btn.disabled = false; btn.textContent = "Unduh PDF"; }
     }
@@ -444,20 +615,41 @@
       window.print(); // cadangan: simpan sebagai PDF dari dialog cetak
       return;
     }
+    // Area isi dibuat pas 700 x 1020 px. Dengan scale 1.6 tinggi halaman jadi
+    // bilangan bulat, sehingga titik potong halaman tidak bergeser dan teks
+    // tidak terpotong. Jika scale diubah, pastikan 1020 * scale tetap bulat.
+    var MM = 25.4 / 96;
+    var side = (210 - 700.1 * MM) / 2;
     window.html2pdf().set({
-      margin: [12, 12, 14, 12],
+      margin: [12, side, 297 - 12 - 1020.2 * MM, side],
       filename: filename,
       image: { type: "jpeg", quality: 0.95 },
       html2canvas: { scale: 1.6, scrollX: 0, scrollY: 0, backgroundColor: "#ffffff" },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       pagebreak: { mode: ["css", "legacy"], avoid: [".avoid-break", ".bar-row", "li", "h2", "h3"] }
-    }).from(el).save().then(restore, function () { restore(); window.print(); });
+    }).from(el).save().then(function () { s.pdfSaved = true; saveStore(); restore(); }, function () { restore(); window.print(); });
   }
 
   // ---------- Mulai ----------
-  var footer = document.getElementById("footer-text");
-  if (footer) footer.textContent = (SITE.author ? "Dibuat oleh " + SITE.author + ". " : "") +
-    "Jawaban tidak dikirim ke mana pun, dan otomatis terhapus setelah tes selesai atau browser ditutup.";
+  applyTheme();
+  bind("theme-toggle", function () {
+    theme = theme === "dark" ? "light" : "dark";
+    try { window.localStorage.setItem(THEME_KEY, theme); } catch (e) { /* abaikan */ }
+    applyTheme();
+  });
+  if (darkQuery && darkQuery.addEventListener) {
+    darkQuery.addEventListener("change", function (e) {
+      if (!savedTheme()) { theme = e.matches ? "dark" : "light"; applyTheme(); }
+    });
+  }
+  window.addEventListener("beforeprint", forceLight);
+  window.addEventListener("afterprint", applyTheme);
+  var homeLink = document.getElementById("home-link");
+  if (homeLink) homeLink.addEventListener("click", function (e) {
+    var t = findTest(location.hash.split("/")[2]);
+    var s = t && store[t.id];
+    if (s && answeredCount(s) === t.questions.length && !confirmLeave(s)) e.preventDefault();
+  });
   window.addEventListener("hashchange", route);
   route();
 })();

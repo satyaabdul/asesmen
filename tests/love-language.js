@@ -42,6 +42,8 @@
     title: "Tes Love Language",
     subtitle: "Cari tahu cara yang paling membuatmu merasa disayang oleh pasangan.",
     duration: "5–7 menit",
+    theme: { light: "#B83A68", dark: "#F291B2" },
+    chart: { type: "radar" },
     intro: "Setiap orang bisa merasa disayang lewat banyak cara. Tes ini membantumu melihat cara mana yang paling terasa bermakna buatmu, supaya lebih mudah dibicarakan bersama pasangan.",
     instructions: [
       "Ada 30 nomor. Di tiap nomor, pilih SATU pernyataan yang paling terasa benar buatmu.",
@@ -68,17 +70,18 @@
             "Pesan singkat di tengah hari bisa mengubah suasana hatimu.",
             "Kata-kata kasar atau kritik tajam terasa sangat menyakitkan dan lama hilangnya."
           ]},
-          { title: "Cara pasangan bisa \"berbicara\" dalam bahasa ini", list: [
-            "Ucapkan terima kasih yang spesifik: \"Makasih ya sudah jemput aku tadi.\"",
-            "Hargai usahanya, bukan hanya hasilnya.",
-            "Kirim pesan singkat yang hangat tanpa alasan khusus.",
-            "Tulis catatan kecil di momen penting."
+          { title: "Bentuk perhatian yang paling terasa", list: [
+            "Ucapan terima kasih yang spesifik, misalnya \"Makasih ya sudah jemput aku tadi.\"",
+            "Penghargaan atas usaha, bukan hanya hasil.",
+            "Pesan singkat yang hangat tanpa alasan khusus.",
+            "Catatan kecil di momen penting."
           ]},
-          { title: "Yang perlu dihindari", list: [
+          { title: "Hal yang terasa menyakitkan", list: [
             "Kritik yang kasar, apalagi di depan orang lain.",
             "Diam berkepanjangan saat sedang ada masalah.",
             "Pujian yang terasa hafalan atau tidak tulus."
-          ]}
+          ]},
+          { title: "Catatan", text: "Butuh kata-kata yang hangat bukan berarti haus pujian. Yang paling berarti adalah ketulusannya, jadi tidak perlu ragu menyampaikan kata-kata seperti apa yang terasa bermakna buatmu." }
         ]
       },
       {
@@ -94,17 +97,18 @@
             "Pasangan yang sibuk dengan HP saat ngobrol terasa mengganggu.",
             "Kenangan terbaikmu biasanya tentang momen bersama, bukan barang."
           ]},
-          { title: "Cara pasangan bisa \"berbicara\" dalam bahasa ini", list: [
-            "Sisihkan waktu rutin berdua tanpa HP, walau hanya 15 menit.",
-            "Dengarkan sampai selesai sebelum menanggapi.",
-            "Lakukan hobi atau kegiatan kecil bersama.",
-            "Tanyakan kabar dengan sungguh-sungguh dan tanyakan lanjutannya."
+          { title: "Bentuk perhatian yang paling terasa", list: [
+            "Waktu rutin berdua tanpa HP, walau hanya 15 menit.",
+            "Didengarkan sampai selesai sebelum ditanggapi.",
+            "Hobi atau kegiatan kecil yang dilakukan bersama.",
+            "Obrolan tentang kabar sehari-hari yang sungguh-sungguh, bukan basa-basi."
           ]},
-          { title: "Yang perlu dihindari", list: [
-            "Sering membatalkan janji bertemu.",
-            "Hadir secara fisik tapi pikirannya di tempat lain.",
-            "Mendengarkan sambil mengerjakan hal lain."
-          ]}
+          { title: "Hal yang terasa menyakitkan", list: [
+            "Janji bertemu yang sering dibatalkan.",
+            "Kehadiran secara fisik dengan pikiran di tempat lain.",
+            "Obrolan yang didengarkan sambil mengerjakan hal lain."
+          ]},
+          { title: "Catatan", text: "Waktu berkualitas bukan berarti harus selalu bersama. Waktu singkat dengan perhatian penuh sering lebih berarti daripada seharian bersama tapi sibuk masing-masing." }
         ]
       },
       {
@@ -118,20 +122,20 @@
           { title: "Tanda-tandanya", list: [
             "Kamu menyimpan hadiah lama, bahkan yang kecil sekali.",
             "Kamu ingat siapa memberi apa dan kapan.",
-            "Hari spesial yang terlupakan terasa menyakitkan."
+            "Perayaan hari spesial sangat berarti buatmu."
           ]},
-          { title: "Cara pasangan bisa \"berbicara\" dalam bahasa ini", list: [
-            "Bawakan hal kecil yang mengingatkan pada dirinya.",
-            "Ingat tanggal-tanggal penting.",
-            "Perhatikan barang yang pernah ia sebut ingin dimiliki.",
-            "Hadiah buatan tangan atau yang dipilih dengan cermat juga sangat bernilai."
+          { title: "Bentuk perhatian yang paling terasa", list: [
+            "Oleh-oleh kecil yang dipilih dengan penuh perhatian.",
+            "Tanggal-tanggal penting yang selalu diingat.",
+            "Hadiah berupa barang yang pernah disebut ingin dimiliki.",
+            "Hadiah buatan tangan atau yang dipilih dengan cermat."
           ]},
-          { title: "Yang perlu dihindari", list: [
-            "Melupakan hari spesial.",
-            "Memberi hadiah asal-asalan di menit terakhir.",
-            "Meremehkan hadiah yang ia berikan."
+          { title: "Hal yang terasa menyakitkan", list: [
+            "Hari spesial yang terlupakan.",
+            "Hadiah asal-asalan di menit terakhir.",
+            "Hadiah pemberian yang diremehkan."
           ]},
-          { title: "Catatan", text: "Bahasa ini sering disalahpahami sebagai materialistis. Sebenarnya yang dicari adalah bukti nyata bahwa dirinya diingat." }
+          { title: "Catatan", text: "Bahasa ini sering disalahpahami sebagai materialistis. Sebenarnya yang dicari adalah bukti nyata bahwa kamu diingat." }
         ]
       },
       {
@@ -147,16 +151,16 @@
             "Janji yang tidak ditepati terasa berat bagimu.",
             "Kamu sendiri sering menunjukkan sayang dengan membantu."
           ]},
-          { title: "Cara pasangan bisa \"berbicara\" dalam bahasa ini", list: [
-            "Ambil alih satu tugas saat ia sedang lelah atau stres.",
-            "Tanyakan: \"Ada yang bisa aku bantu hari ini?\"",
-            "Tepati hal-hal kecil yang sudah dijanjikan.",
-            "Bantu dengan senang hati, tanpa menggerutu."
+          { title: "Bentuk perhatian yang paling terasa", list: [
+            "Bantuan mengambil alih tugas di saat lelah atau stres.",
+            "Tawaran sederhana seperti \"Ada yang bisa aku bantu hari ini?\"",
+            "Janji-janji kecil yang ditepati.",
+            "Bantuan yang diberikan dengan senang hati, tanpa menggerutu."
           ]},
-          { title: "Yang perlu dihindari", list: [
-            "Berjanji membantu tapi tidak dilakukan.",
-            "Membantu sambil mengeluh atau mengungkit-ungkit.",
-            "Menambah pekerjaan untuknya."
+          { title: "Hal yang terasa menyakitkan", list: [
+            "Janji bantuan yang tidak ditepati.",
+            "Bantuan yang disertai keluhan atau diungkit-ungkit.",
+            "Pekerjaan yang justru bertambah."
           ]},
           { title: "Catatan", text: "Kalau kamu butuh bantuan, sampaikan sebagai permintaan, bukan tuntutan. Permintaan membuat orang ingin membantu, tuntutan membuat orang bertahan." }
         ]
@@ -174,15 +178,16 @@
             "Kamu suka duduk atau berjalan berdekatan dengan pasangan.",
             "Jarak fisik saat sedang ada masalah terasa seperti penolakan."
           ]},
-          { title: "Cara pasangan bisa \"berbicara\" dalam bahasa ini", list: [
-            "Peluk saat bertemu dan saat berpisah.",
-            "Gandeng tangan saat berjalan bersama.",
-            "Berikan sentuhan kecil sambil lewat, misalnya mengusap bahu.",
-            "Hadir secara fisik di masa-masa sulit."
+          { title: "Bentuk perhatian yang paling terasa", list: [
+            "Pelukan saat bertemu dan berpisah.",
+            "Gandengan tangan saat berjalan bersama.",
+            "Sentuhan kecil sambil lewat, misalnya usapan di bahu.",
+            "Kehadiran secara fisik di masa-masa sulit."
           ]},
-          { title: "Yang perlu dihindari", list: [
-            "Menarik diri dari sentuhan sebagai \"hukuman\" saat marah.",
-            "Menolak pelukan dengan dingin."
+          { title: "Hal yang terasa menyakitkan", list: [
+            "Sentuhan yang sengaja ditahan sebagai \"hukuman\" saat marah.",
+            "Pelukan yang ditolak dengan dingin.",
+            "Jarak fisik yang dibiarkan berlarut-larut tanpa penjelasan."
           ]},
           { title: "Catatan", text: "Sentuhan selalu harus nyaman dan disetujui kedua pihak. Bentuk sentuhan yang disukai juga berbeda-beda, jadi tanyakan dan bicarakan." }
         ]
@@ -191,7 +196,6 @@
     questions: pairs.map(function (p) {
       return { options: [{ text: p[0][0], code: p[0][1] }, { text: p[1][0], code: p[1][1] }] };
     }),
-    disclaimer: "Tes ini adalah alat refleksi, bukan diagnosis psikologis. Tinjauan ilmiah Impett, Park & Muise (2024) menemukan bahwa kebanyakan orang menghargai semua bentuk kasih sayang, dan bukti bahwa tiap orang punya satu bahasa utama masih lemah. Gunakan hasilnya sebagai bahan obrolan dengan pasangan, bukan label.",
     attribution: "Konsep \"The 5 Love Languages\" berasal dari buku Dr. Gary Chapman (1992). Tes ini adalah adaptasi tidak resmi untuk tujuan edukasi. Kuis resminya tersedia gratis di 5lovelanguages.com."
   });
 })();

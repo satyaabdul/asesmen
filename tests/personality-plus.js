@@ -69,6 +69,9 @@
     title: "Tes Personality Plus",
     subtitle: "Kenali temperamen dominanmu: Sanguinis, Koleris, Melankolis, atau Plegmatis.",
     duration: "10–15 menit",
+    theme: { light: "#4A54B8", dark: "#A5AEFF" },
+    // Urutan potongan donat: oranye dan merah dipisah supaya mudah dibedakan.
+    chart: { type: "donut", order: ["S", "M", "C", "P"] },
     intro: "Tes ini memetakan kecenderungan temperamenmu lewat 40 soal: 20 tentang kekuatan dan 20 tentang kelemahan. Hasilnya membantumu memahami gaya bawaanmu dalam bekerja, berelasi, dan menghadapi tekanan.",
     instructions: [
       "Ada 40 nomor, masing-masing berisi 4 pilihan. Pilih SATU yang paling menggambarkan dirimu.",
@@ -89,6 +92,19 @@
       CP: { name: "Tegas tapi tenang", text: "Kamu bisa memimpin dengan stabil tanpa banyak drama. Menurut Littauer, kombinasi ini jarang karena dua temperamen ini saling berlawanan, jadi perhatikan sisi mana yang paling alami buatmu." },
       MP: { name: "Bijak dan konsisten", text: "Tenang, hati-hati, dan bisa diandalkan, dengan integritas tinggi. Tantangannya: cenderung pesimis atau ragu memulai, dan memendam perasaan alih-alih mengungkapkannya." }
     },
+    // Kombinasi tiga temperamen: tampil menggantikan kombinasi dua jika nilai ke-2
+    // dan ke-3 sama persis, dan porsinya minimal blend3MinShare dari semua jawaban.
+    blend3Title: "Kombinasi tiga temperamen",
+    blend3MinShare: 0.2,
+    blends3: {
+      CMS: { name: "Penggerak berstandar tinggi", text: "Energik, ambisius, dan teliti. Kamu bisa mengajak orang lain bergerak, menetapkan arah, sekaligus menjaga kualitas hasilnya. Tantangannya: ritme yang berubah-ubah antara spontan dan perfeksionis, serta mudah lelah karena menuntut banyak hal dari diri sendiri." },
+      CPS: { name: "Pemimpin yang luwes", text: "Berani memimpin, mudah bergaul, dan tetap tenang. Kamu bisa mendorong orang mencapai tujuan tanpa membuat suasana tegang. Tantangannya: detail dan perencanaan mudah terlewat, dan ada tarik-menarik antara ingin bergerak cepat dan ingin santai." },
+      MPS: { name: "Sahabat yang hangat dan peka", text: "Ramah, perhatian, dan suka menjaga keharmonisan. Kamu peka terhadap perasaan orang lain dan nyaman dijadikan tempat bercerita. Tantangannya: sulit bersikap tegas, menunda keputusan, dan memendam kebutuhan sendiri supaya suasana tetap baik." },
+      CMP: { name: "Perencana yang tegas dan tenang", text: "Terencana, fokus pada hasil, dan tidak mudah panik. Kamu bisa menyusun langkah dengan matang lalu menjalankannya dengan konsisten. Tantangannya: terlihat kaku atau berjarak, dan jarang menunjukkan perasaan maupun merayakan pencapaian." }
+    },
+    attributionBeforeDetails: true,
+    // Warna pembeda bagian: "strength" (hijau toska) atau "weakness" (kuning tua).
+    sectionTones: { "Bagian 1 · Kekuatan": "strength", "Bagian 2 · Kelemahan": "weakness" },
     bySectionTitle: "Rincian kekuatan dan kelemahan",
     bySectionNote: "Bandingkan kedua kolom. Kalau temperamen di kolom kekuatan berbeda dari kolom kelemahan, coba renungkan: apakah salah satunya adalah sisi yang kamu tampilkan karena tuntutan lingkungan?",
     categories: [
@@ -100,11 +116,11 @@
         summary: "Kamu cenderung ceria, ekspresif, dan mudah bergaul. Kamu membawa energi dan keceriaan ke mana pun kamu pergi.",
         sections: [
           { title: "Gambaran umum", text: "Sanguinis hidup dari interaksi. Kamu senang bercerita, mudah akrab dengan orang baru, dan bisa menghidupkan suasana. Kebutuhan terdalammu adalah perhatian, penerimaan, dan kesenangan." },
-          { title: "Kekuatan khas", list: ["Mudah membangun relasi dan jaringan.", "Optimis dan menularkan semangat.", "Kreatif, spontan, dan cepat beradaptasi dengan suasana.", "Pandai mencairkan ketegangan dengan humor."] },
-          { title: "Tantangan khas", list: ["Mudah terdistraksi dan kurang konsisten menyelesaikan tugas.", "Terlalu banyak bicara dan kurang mendengarkan.", "Pelupa dan kurang teratur.", "Emosi cepat naik, cepat turun."] },
+          { title: "Kekuatan khas", tone: "strength", list: ["Mudah membangun relasi dan jaringan.", "Optimis dan menularkan semangat.", "Kreatif, spontan, dan cepat beradaptasi dengan suasana.", "Pandai mencairkan ketegangan dengan humor."] },
+          { title: "Tantangan khas", tone: "weakness", list: ["Mudah terdistraksi dan kurang konsisten menyelesaikan tugas.", "Terlalu banyak bicara dan kurang mendengarkan.", "Pelupa dan kurang teratur.", "Emosi cepat naik, cepat turun."] },
           { title: "Dalam relasi dan keluarga", text: "Kamu membawa kehangatan dan kesenangan, tapi pasangan atau anak bisa merasa kurang didengarkan atau kesulitan dengan janji yang terlupa. Rutinitas bersama dan daftar sederhana bisa sangat membantu." },
           { title: "Tips bertumbuh", list: ["Latih mendengarkan sampai orang lain selesai bicara.", "Gunakan pengingat dan daftar untuk janji dan tugas.", "Selesaikan satu hal sebelum memulai yang baru."] },
-          { title: "Cara orang lain bisa mendukungmu", list: ["Berikan pujian dan apresiasi secara terbuka.", "Libatkan dalam kegiatan bersama yang menyenangkan.", "Bantu dengan struktur, tanpa mengomel."] }
+          { title: "Dukungan yang paling membantu", list: ["Pujian dan apresiasi yang disampaikan secara terbuka.", "Ajakan ikut dalam kegiatan bersama yang menyenangkan.", "Bantuan mengatur jadwal dan tugas, tanpa omelan."] }
         ]
       },
       {
@@ -115,11 +131,11 @@
         summary: "Kamu cenderung tegas, berorientasi tujuan, dan siap memimpin. Kamu suka hasil yang nyata dan cepat.",
         sections: [
           { title: "Gambaran umum", text: "Koleris digerakkan oleh tujuan dan pencapaian. Kamu cepat mengambil keputusan, percaya diri, dan tidak takut tantangan. Kebutuhan terdalammu adalah rasa memegang kendali, pencapaian, dan penghargaan atas hasil kerja." },
-          { title: "Kekuatan khas", list: ["Pemimpin alami yang berani mengambil keputusan.", "Produktif dan fokus pada hasil.", "Tidak mudah menyerah menghadapi hambatan.", "Mampu bekerja mandiri dan mengorganisasi orang."] },
-          { title: "Tantangan khas", list: ["Tidak sabar dan mudah marah saat hal berjalan lambat.", "Cenderung mendominasi dan sulit mengakui salah.", "Kurang peka terhadap perasaan orang lain.", "Sulit beristirahat, bisa menjadi gila kerja."] },
+          { title: "Kekuatan khas", tone: "strength", list: ["Pemimpin alami yang berani mengambil keputusan.", "Produktif dan fokus pada hasil.", "Tidak mudah menyerah menghadapi hambatan.", "Mampu bekerja mandiri dan mengorganisasi orang."] },
+          { title: "Tantangan khas", tone: "weakness", list: ["Tidak sabar dan mudah marah saat hal berjalan lambat.", "Cenderung mendominasi dan sulit mengakui salah.", "Kurang peka terhadap perasaan orang lain.", "Sulit beristirahat, bisa menjadi gila kerja."] },
           { title: "Dalam relasi dan keluarga", text: "Kamu bisa diandalkan saat krisis dan sering jadi penggerak keluarga. Tapi pasangan atau anak bisa merasa diatur atau kurang didengar. Belajar bertanya sebelum memutuskan sangat membantu kedekatan." },
           { title: "Tips bertumbuh", list: ["Tanyakan pendapat orang lain sebelum memutuskan.", "Ucapkan maaf dan terima kasih secara eksplisit.", "Jadwalkan waktu istirahat seperti menjadwalkan rapat."] },
-          { title: "Cara orang lain bisa mendukungmu", list: ["Sampaikan inti masalah dengan langsung dan jelas.", "Hargai pencapaian dan inisiatifnya.", "Berikan ruang untuk memimpin di bidang yang tepat."] }
+          { title: "Dukungan yang paling membantu", list: ["Inti masalah yang disampaikan dengan langsung dan jelas.", "Penghargaan atas pencapaian dan inisiatif.", "Ruang untuk memimpin di bidang yang tepat."] }
         ]
       },
       {
@@ -130,11 +146,11 @@
         summary: "Kamu cenderung teliti, mendalam, dan berstandar tinggi. Kamu memikirkan segala sesuatu dengan sungguh-sungguh.",
         sections: [
           { title: "Gambaran umum", text: "Melankolis adalah pemikir yang mendalam. Kamu peka, terorganisasi, dan peduli pada kualitas. Kebutuhan terdalammu adalah keteraturan, ruang untuk berpikir, dan dipahami secara mendalam." },
-          { title: "Kekuatan khas", list: ["Teliti, analitis, dan terencana.", "Setia dan sungguh-sungguh dalam relasi.", "Peka terhadap perasaan dan kebutuhan orang lain.", "Kreatif dan menghargai keindahan, seni, serta ide."] },
-          { title: "Tantangan khas", list: ["Mudah kritis terhadap diri sendiri dan orang lain.", "Cenderung pesimis dan memendam perasaan.", "Mudah tersinggung atau murung saat merasa tidak dihargai.", "Terlalu lama merencanakan sehingga sulit memulai."] },
+          { title: "Kekuatan khas", tone: "strength", list: ["Teliti, analitis, dan terencana.", "Setia dan sungguh-sungguh dalam relasi.", "Peka terhadap perasaan dan kebutuhan orang lain.", "Kreatif dan menghargai keindahan, seni, serta ide."] },
+          { title: "Tantangan khas", tone: "weakness", list: ["Mudah kritis terhadap diri sendiri dan orang lain.", "Cenderung pesimis dan memendam perasaan.", "Mudah tersinggung atau murung saat merasa tidak dihargai.", "Terlalu lama merencanakan sehingga sulit memulai."] },
           { title: "Dalam relasi dan keluarga", text: "Kamu pasangan dan orang tua yang setia dan penuh perhatian pada detail. Tapi standar tinggi bisa terasa berat bagi orang di sekitarmu, dan perasaan yang dipendam bisa menumpuk. Mengungkapkan kebutuhan dengan jelas lebih sehat daripada berharap dipahami tanpa diminta." },
           { title: "Tips bertumbuh", list: ["Bedakan antara 'cukup baik' dan 'sempurna'.", "Ungkapkan perasaan lebih awal, sebelum menumpuk.", "Latih self-compassion: perlakukan dirimu seperti sahabat."] },
-          { title: "Cara orang lain bisa mendukungmu", list: ["Beri waktu untuk berpikir sebelum diminta memutuskan.", "Tunjukkan perhatian yang tulus dan konsisten.", "Hargai kerja kerasnya secara spesifik."] }
+          { title: "Dukungan yang paling membantu", list: ["Waktu untuk berpikir sebelum diminta memutuskan.", "Perhatian yang tulus dan konsisten.", "Penghargaan yang spesifik atas kerja keras."] }
         ]
       },
       {
@@ -145,17 +161,16 @@
         summary: "Kamu cenderung tenang, sabar, dan mudah diajak bekerja sama. Kamu membawa ketenangan di tengah keributan.",
         sections: [
           { title: "Gambaran umum", text: "Plegmatis adalah penyeimbang. Kamu tenang, sabar, dan menghindari konflik. Kebutuhan terdalammu adalah kedamaian, rasa aman, dan dihargai apa adanya." },
-          { title: "Kekuatan khas", list: ["Pendengar yang baik dan penengah alami.", "Stabil secara emosi dan tidak mudah panik.", "Mudah bergaul dan diterima banyak orang.", "Konsisten dan bisa diandalkan."] },
-          { title: "Tantangan khas", list: ["Menghindari konflik sehingga masalah tidak tuntas.", "Sulit mengambil keputusan dan memulai sesuatu.", "Kurang antusias atau terlihat tidak peduli.", "Mudah mengalah meski sebenarnya tidak setuju."] },
+          { title: "Kekuatan khas", tone: "strength", list: ["Pendengar yang baik dan penengah alami.", "Stabil secara emosi dan tidak mudah panik.", "Mudah bergaul dan diterima banyak orang.", "Konsisten dan bisa diandalkan."] },
+          { title: "Tantangan khas", tone: "weakness", list: ["Menghindari konflik sehingga masalah tidak tuntas.", "Sulit mengambil keputusan dan memulai sesuatu.", "Kurang antusias atau terlihat tidak peduli.", "Mudah mengalah meski sebenarnya tidak setuju."] },
           { title: "Dalam relasi dan keluarga", text: "Kamu membawa kedamaian dan jarang memicu pertengkaran. Tapi menghindari konflik terus-menerus bisa membuat kebutuhanmu sendiri tidak terdengar. Konflik yang dikelola dengan baik justru menguatkan hubungan." },
           { title: "Tips bertumbuh", list: ["Latih menyatakan pendapat dan kebutuhan secara asertif.", "Pecah tugas besar jadi langkah kecil agar mudah dimulai.", "Tetapkan tenggat untuk keputusan penting."] },
-          { title: "Cara orang lain bisa mendukungmu", list: ["Tanyakan pendapatnya secara langsung dan beri waktu menjawab.", "Hindari menekan atau membentak.", "Beri dorongan lembut untuk memulai dan apresiasi kemajuannya."] }
+          { title: "Dukungan yang paling membantu", list: ["Pertanyaan langsung tentang pendapat, dengan waktu untuk menjawab.", "Suasana tanpa tekanan atau bentakan.", "Dorongan lembut untuk memulai dan apresiasi atas kemajuan."] }
         ]
       }
     ],
     questions: build(strengths, "Bagian 1 · Kekuatan", "Mana yang paling menggambarkan dirimu?")
       .concat(build(weaknesses, "Bagian 2 · Kelemahan", "Mana kelemahan yang paling menggambarkan dirimu?")),
-    disclaimer: "Tes ini adalah alat refleksi, bukan diagnosis psikologis. Teori empat temperamen berakar dari pemikiran kuno Hippokrates dan Galen, dan Personality Plus belum teruji secara psikometris seperti model kepribadian modern (misalnya Big Five). Gunakan hasilnya untuk mengenal diri dan memahami orang lain, bukan untuk melabeli.",
     attribution: "Diadaptasi dari kuesioner dalam buku \"Personality Plus\" karya Florence Littauer (1983). Ini adaptasi tidak resmi untuk tujuan edukasi."
   });
 })();

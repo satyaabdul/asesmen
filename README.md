@@ -50,10 +50,10 @@ Kalau library gagal dimuat, tombol "Unduh PDF" otomatis membuka dialog cetak, la
 
 ## Mengubah isi
 
-- **Nama situs, tagline, dan nama pembuat**: ubah `window.SITE` di `index.html`.
+- **Nama situs dan tagline**: ubah `window.SITE` di `index.html`.
 - **Soal dan penjelasan love language**: ubah `tests/love-language.js`.
   Setiap soal adalah pasangan `[teks, kode]`. Kode A–E harus tetap seimbang (masing-masing 12 kali).
-- **Warna**: ubah variabel di bagian atas `css/style.css`, atau `color` di tiap kategori.
+- **Warna**: ubah variabel di bagian atas `css/style.css`, `theme` di file tes (warna khas tes), atau `color` di tiap kategori.
 
 ## Menambah tes baru
 
@@ -76,7 +76,12 @@ Pengaturan tambahan yang bisa dipakai di file tes:
 - `section` dan `prompt` pada soal: label bagian dan pertanyaan khusus per soal.
 - `scoring.show: "percent"`: skor ditampilkan sebagai persentase dari semua jawaban.
 - `scoring.bySection: true`: tabel rincian skor per bagian (misalnya kekuatan vs kelemahan).
-- `blends`: penjelasan kombinasi dua kategori teratas. Kuncinya dua kode yang diurutkan alfabet, misalnya `"CM"`.
+- `theme`: warna khas tes, misalnya `{ light: "#B83A68", dark: "#F291B2" }` untuk mode terang dan gelap. Tulis dalam format heksadesimal 6 digit.
+- `chart`: grafik di halaman hasil untuk skoring `ranking`, yaitu `{ type: "radar" }` atau `{ type: "donut" }`. `order` (opsional) mengatur urutan kategori. Grafik tidak ikut di PDF.
+- `blends`: penjelasan kombinasi dua kategori teratas. Kuncinya dua kode yang diurutkan alfabet, misalnya `"CM"`. Tampil jika nilai ke-2 dan ke-3 berbeda.
+- `sectionTones`: warna pembeda tiap `section` soal, `"strength"` atau `"weakness"`. Bagian penjelasan kategori juga bisa diberi `tone` yang sama.
+- `blends3`: penjelasan kombinasi tiga kategori teratas, misalnya kunci `"CMS"`. Menggantikan `blends` jika nilai ke-2 dan ke-3 sama persis. Tidak tampil jika nilai ke-4 ikut sama, atau porsinya di bawah `blend3MinShare` (misalnya `0.2` untuk 20%).
+- `attributionBeforeDetails: true`: di PDF, sumber ditampilkan sebelum penjelasan, bukan di halaman terakhir.
 
 Tes berbasis skala setuju–tidak setuju (Likert, misalnya Big Five) belum didukung dan perlu tambahan kecil di `js/app.js`.
 
