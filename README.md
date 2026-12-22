@@ -12,6 +12,7 @@ js/app.js               Mesin tes (navigasi soal, skoring, hasil, PDF)
 tests/love-language.js  Isi Tes Love Language (soal, kategori, penjelasan)
 tests/personality-plus.js Isi Tes Personality Plus (40 soal, 4 temperamen)
 tests/mbti.js           Isi Tes MBTI (44 soal, 16 tipe kepribadian)
+tests/big-five.js       Isi Tes Big Five (50 soal skala, 5 sifat)
 ```
 
 ## Deploy ke GitHub Pages (lewat browser, tanpa perlu Git)
@@ -55,27 +56,31 @@ Kalau library gagal dimuat, tombol "Unduh PDF" otomatis membuka dialog cetak, la
   Setiap soal adalah pasangan `[teks, kode]`. Kode A–E harus tetap seimbang (masing-masing 12 kali).
 - **Soal dan penjelasan MBTI**: ubah `tests/mbti.js`.
   Soal dikelompokkan per pasangan huruf (E/I, S/N, T/F, J/P), masing-masing 11 soal. Jaga jumlahnya tetap sama dan ganjil supaya tidak ada hasil seri.
+- **Soal dan penjelasan Big Five**: ubah `tests/big-five.js`.
+  Setiap soal adalah `[pernyataan, arah]` di dalam kelompok sifatnya. Arah `-1` berarti nilainya dibalik. Batas Rendah/Sedang/Tinggi diatur di `scoring.bands`.
 - **Warna**: ubah variabel di bagian atas `css/style.css`, `theme` di file tes (warna khas tes), atau `color` di tiap kategori.
 
 ## Menambah tes baru
 
 1. Salin salah satu file di `tests/`, beri nama baru, misalnya `tests/temperamen.js`.
-   Pakai `personality-plus.js` atau `love-language.js` sebagai contoh skoring `ranking`, dan `mbti.js` untuk skoring `dimensions`.
+   Pakai `personality-plus.js` atau `love-language.js` sebagai contoh skoring `ranking`, `mbti.js` untuk skoring `dimensions`, dan `big-five.js` untuk skoring `likert`.
 2. Ubah `id` (huruf kecil tanpa spasi), judul, kategori, dan soal.
 3. Tambahkan baris berikut di `index.html` di bawah baris tes lainnya:
    `<script src="tests/temperamen.js"></script>`
 4. Tes baru otomatis muncul di beranda.
 
-Dua jenis skoring yang didukung (`scoring.type`):
+Tiga jenis skoring yang didukung (`scoring.type`):
 
 | Jenis | Cocok untuk | Cara kerja |
 | --- | --- | --- |
 | `ranking` | Love language, 4 temperamen, dsb. | Setiap pilihan memberi 1 poin ke satu kategori, lalu kategori diurutkan. Soal boleh punya 2, 3, atau 4 pilihan. |
 | `dimensions` | Gaya MBTI (E/I, S/N, T/F, J/P) | Huruf dengan poin terbanyak di tiap pasangan menang, lalu digabung menjadi tipe. Penjelasan per tipe ditulis di `types`. Jika seri, huruf pertama dipakai. |
+| `likert` | Big Five, skala sesuai–tidak sesuai | Setiap soal punya `code` dan `reverse` (opsional). Pilihan ke-1 sampai ke-5 bernilai 1–5 (dibalik jika `reverse`). Skor tiap kategori dijadikan 0–100% dan diberi pita dari `scoring.bands`. Penjelasan per pita ditulis di `bands` tiap kategori. Pasang `shuffleOptions: false` supaya urutan skala tidak diacak. |
 
 Pengaturan tambahan yang bisa dipakai di file tes:
 
 - `nameEn` atau `nameAlt` pada kategori atau tipe: nama kedua yang tampil dalam kurung, misalnya istilah Inggris atau terjemahannya.
+- `profileTitle`, `detailsTitle`, `balancedTitle`, `balancedText` (likert): judul kartu profil, judul bagian penjelasan, serta judul dan teks jika semua skor sama.
 - `readingGuide`: keterangan singkat cara membaca skor, tampil di bawah grafik atau tabel skor.
 - `note` pada pilihan: keterangan kecil di bawah teks pilihan (misalnya istilah aslinya).
 - `section` dan `prompt` pada soal: label bagian dan pertanyaan khusus per soal.
@@ -88,12 +93,11 @@ Pengaturan tambahan yang bisa dipakai di file tes:
 - `blends3`: penjelasan kombinasi tiga kategori teratas, misalnya kunci `"CMS"`. Menggantikan `blends` jika nilai ke-2 dan ke-3 sama persis. Tidak tampil jika nilai ke-4 ikut sama, atau porsinya di bawah `blend3MinShare` (misalnya `0.2` untuk 20%).
 - `attributionBeforeDetails: true`: di PDF, sumber ditampilkan sebelum penjelasan, bukan di halaman terakhir.
 
-Tes berbasis skala setuju–tidak setuju (Likert, misalnya Big Five) belum didukung dan perlu tambahan kecil di `js/app.js`.
-
 ## Catatan hak cipta
 
 "The 5 Love Languages" adalah merek dagang milik Gary Chapman / Moody Publishers. Tes ini adaptasi tidak resmi untuk edukasi.
 Personality Plus diadaptasi dari kuesioner dalam buku Florence Littauer; daftar kata aslinya berhak cipta.
+Big Five memakai butir IPIP Big-Five Factor Markers (Goldberg, 1992) dari ipip.ori.org, yang berstatus domain publik.
 MBTI adalah merek dagang, dan butir soal resminya berhak cipta. Soal dan penjelasan di `tests/mbti.js` disusun sendiri,
-bukan terjemahan instrumen resmi. Untuk tes kepribadian lain, gunakan instrumen terbuka
-(misalnya butir IPIP untuk Big Five) atau tulis butir soal sendiri.
+bukan terjemahan instrumen resmi. Untuk tes kepribadian lain, gunakan instrumen terbuka seperti IPIP
+atau tulis butir soal sendiri.
