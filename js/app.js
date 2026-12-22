@@ -381,7 +381,9 @@
   }
 
   function catTitle(c) {
-    return esc(c.name) + (c.nameEn ? ' <span class="en">(' + esc(c.nameEn) + ')</span>' : '');
+    // Nama kedua dalam kurung: nameAlt (terjemahan) atau nameEn (istilah Inggris).
+    var alt = c.nameAlt || c.nameEn;
+    return esc(c.name) + (alt ? ' <span class="en">(' + esc(alt) + ')</span>' : '');
   }
 
   // ---------- Grafik hasil (hanya di layar, tidak ikut PDF) ----------
@@ -579,10 +581,12 @@
     }).filter(Boolean);
 
     return '<div class="card hero avoid-break"><p class="label">' + esc(t.resultNoun || "tipe") + '</p>' +
-        '<p class="big">' + esc(type) + (typeInfo && typeInfo.name ? ' · ' + esc(typeInfo.name) : '') + '</p>' +
+        '<p class="big">' + esc(type) + (typeInfo && typeInfo.name ? ' · ' + catTitle(typeInfo) : '') + '</p>' +
         (typeInfo && typeInfo.summary ? '<p>' + esc(typeInfo.summary) + '</p>' : '') + '</div>' +
-      '<div class="card"><h2 style="margin-top:0">Kecenderungan per dimensi</h2>' + rows + '</div>' +
-      (typeInfo && typeInfo.sections ? '<div class="card explain">' + explainBlock(typeInfo) + '</div>' : '') +
+      '<div class="card avoid-break"><h2 style="margin-top:0">Kecenderungan per dimensi</h2>' + rows +
+        (t.readingGuide ? '<p class="muted small">' + esc(t.readingGuide) + '</p>' : '') +
+        (t.attribution && t.attributionBeforeDetails ? '<p class="note avoid-break pdf-only">' + esc(t.attribution) + '</p>' : '') + '</div>' +
+      (typeInfo && typeInfo.sections ? keepTogether("Penjelasan tipe " + type, ['<div class="card explain">' + explainBlock(typeInfo) + '</div>']) : '') +
       keepTogether("Penjelasan tiap huruf", letters);
   }
 

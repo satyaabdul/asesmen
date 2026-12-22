@@ -11,7 +11,7 @@ css/style.css           Tampilan
 js/app.js               Mesin tes (navigasi soal, skoring, hasil, PDF)
 tests/love-language.js  Isi Tes Love Language (soal, kategori, penjelasan)
 tests/personality-plus.js Isi Tes Personality Plus (40 soal, 4 temperamen)
-tests/contoh-dimensi.js Template tes bergaya dimensi (seperti MBTI), belum aktif
+tests/mbti.js           Isi Tes MBTI (44 soal, 16 tipe kepribadian)
 ```
 
 ## Deploy ke GitHub Pages (lewat browser, tanpa perlu Git)
@@ -53,13 +53,16 @@ Kalau library gagal dimuat, tombol "Unduh PDF" otomatis membuka dialog cetak, la
 - **Nama situs dan tagline**: ubah `window.SITE` di `index.html`.
 - **Soal dan penjelasan love language**: ubah `tests/love-language.js`.
   Setiap soal adalah pasangan `[teks, kode]`. Kode A–E harus tetap seimbang (masing-masing 12 kali).
+- **Soal dan penjelasan MBTI**: ubah `tests/mbti.js`.
+  Soal dikelompokkan per pasangan huruf (E/I, S/N, T/F, J/P), masing-masing 11 soal. Jaga jumlahnya tetap sama dan ganjil supaya tidak ada hasil seri.
 - **Warna**: ubah variabel di bagian atas `css/style.css`, `theme` di file tes (warna khas tes), atau `color` di tiap kategori.
 
 ## Menambah tes baru
 
 1. Salin salah satu file di `tests/`, beri nama baru, misalnya `tests/temperamen.js`.
+   Pakai `personality-plus.js` atau `love-language.js` sebagai contoh skoring `ranking`, dan `mbti.js` untuk skoring `dimensions`.
 2. Ubah `id` (huruf kecil tanpa spasi), judul, kategori, dan soal.
-3. Tambahkan baris berikut di `index.html` di bawah baris love-language:
+3. Tambahkan baris berikut di `index.html` di bawah baris tes lainnya:
    `<script src="tests/temperamen.js"></script>`
 4. Tes baru otomatis muncul di beranda.
 
@@ -68,10 +71,12 @@ Dua jenis skoring yang didukung (`scoring.type`):
 | Jenis | Cocok untuk | Cara kerja |
 | --- | --- | --- |
 | `ranking` | Love language, 4 temperamen, dsb. | Setiap pilihan memberi 1 poin ke satu kategori, lalu kategori diurutkan. Soal boleh punya 2, 3, atau 4 pilihan. |
-| `dimensions` | Gaya MBTI (E/I, S/N, T/F, J/P) | Huruf dengan poin terbanyak di tiap pasangan menang, lalu digabung menjadi tipe. Penjelasan per tipe ditulis di `types`. |
+| `dimensions` | Gaya MBTI (E/I, S/N, T/F, J/P) | Huruf dengan poin terbanyak di tiap pasangan menang, lalu digabung menjadi tipe. Penjelasan per tipe ditulis di `types`. Jika seri, huruf pertama dipakai. |
 
 Pengaturan tambahan yang bisa dipakai di file tes:
 
+- `nameEn` atau `nameAlt` pada kategori atau tipe: nama kedua yang tampil dalam kurung, misalnya istilah Inggris atau terjemahannya.
+- `readingGuide`: keterangan singkat cara membaca skor, tampil di bawah grafik atau tabel skor.
 - `note` pada pilihan: keterangan kecil di bawah teks pilihan (misalnya istilah aslinya).
 - `section` dan `prompt` pada soal: label bagian dan pertanyaan khusus per soal.
 - `scoring.show: "percent"`: skor ditampilkan sebagai persentase dari semua jawaban.
@@ -89,5 +94,6 @@ Tes berbasis skala setuju–tidak setuju (Likert, misalnya Big Five) belum diduk
 
 "The 5 Love Languages" adalah merek dagang milik Gary Chapman / Moody Publishers. Tes ini adaptasi tidak resmi untuk edukasi.
 Personality Plus diadaptasi dari kuesioner dalam buku Florence Littauer; daftar kata aslinya berhak cipta.
-MBTI juga merek dagang, dan butir soal resminya berhak cipta. Untuk tes kepribadian, gunakan instrumen terbuka
+MBTI adalah merek dagang, dan butir soal resminya berhak cipta. Soal dan penjelasan di `tests/mbti.js` disusun sendiri,
+bukan terjemahan instrumen resmi. Untuk tes kepribadian lain, gunakan instrumen terbuka
 (misalnya butir IPIP untuk Big Five) atau tulis butir soal sendiri.

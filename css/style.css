@@ -173,6 +173,7 @@ input[type="text"] {
 }
 .hero .label { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; margin: 0; }
 .hero .big { font-size: 2.1rem; font-weight: 800; margin: 6px 0; line-height: 1.2; }
+.hero .big .en { font-size: .55em; font-weight: 500; opacity: .85; white-space: nowrap; }
 
 /* Grafik */
 .chart { display: block; width: 100%; max-width: 400px; height: auto; margin: 4px auto 18px; }
