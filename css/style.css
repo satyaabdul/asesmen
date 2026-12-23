@@ -160,8 +160,8 @@ input[type="text"] {
 }
 .score-table th[class*="tone-"] { color: var(--part); background: var(--part-soft); }
 .score-table td[class*="tone-"] { background: var(--part-soft); }
-.explain > [class*="tone-"] { border-left: 3px solid var(--part); padding-left: 12px; }
-.explain > [class*="tone-"] h3 { color: var(--part); }
+.explain > [class*="tone-"], .explain > .two-col > [class*="tone-"] { border-left: 3px solid var(--part); padding-left: 12px; }
+.explain > [class*="tone-"] h3, .explain > .two-col > [class*="tone-"] h3 { color: var(--part); }
 
 /* Hasil */
 .report { background: var(--bg); }
@@ -173,6 +173,7 @@ input[type="text"] {
 }
 .hero .label { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; margin: 0; }
 .hero .big { font-size: 2.1rem; font-weight: 800; margin: 6px 0; line-height: 1.2; }
+.hero .big .en { font-size: .55em; font-weight: 500; opacity: .85; white-space: nowrap; }
 
 /* Grafik */
 .chart { display: block; width: 100%; max-width: 400px; height: auto; margin: 4px auto 18px; }
@@ -194,6 +195,13 @@ body.pdf-mode .report-site { display: block; }
 .bar-top .en { color: var(--muted); font-weight: 400; font-size: 13px; }
 .bar { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 4px; }
 .bar > span { display: block; height: 100%; border-radius: 999px; animation: grow .7s ease-out both; }
+/* Garis batas pita skor (misalnya Rendah | Sedang | Tinggi) pada skala Likert */
+.likert-bar { position: relative; }
+/* Dua blok berdampingan (misalnya Kekuatan | Tantangan); bertumpuk di layar sempit */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+@media (max-width: 560px) { .two-col { grid-template-columns: 1fr; } }
+body.pdf-mode .two-col { grid-template-columns: 1fr 1fr; }
+.likert-bar > i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--card); }
 @keyframes grow { from { width: 0; } }
 
 .dim-row { margin: 16px 0; }

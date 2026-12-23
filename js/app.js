@@ -2,11 +2,13 @@
  * Mesin tes: membaca data dari window.TESTS lalu menampilkan
  * beranda, soal, dan hasil. Isi tes ada di folder tests/.
  *
- * Dua cara skoring yang didukung:
+ * Tiga cara skoring yang didukung:
  *  - "ranking"    : setiap pilihan memberi 1 poin ke satu kategori, lalu
  *                   kategori diurutkan (contoh: love language, temperamen).
  *  - "dimensions" : kategori berpasangan (misalnya E/I, S/N), hasilnya
  *                   gabungan huruf pemenang tiap pasangan (gaya MBTI).
+ *  - "likert"     : pernyataan dengan skala sesuai–tidak sesuai, skor tiap
+ *                   kategori 0–100% dengan pita Rendah/Sedang/Tinggi (Big Five).
  */
 (function () {
   "use strict";
@@ -327,7 +329,9 @@
     setPage("result", t);
 
     var mode = (t.scoring && t.scoring.type) || "ranking";
-    var body = mode === "dimensions" ? resultDimensions(t, s) : resultRanking(t, s);
+    var body = mode === "dimensions" ? resultDimensions(t, s)
+      : mode === "likert" ? resultLikert(t, s)
+      : resultRanking(t, s);
 
     app.innerHTML =
       '<div id="report" class="report">' +
@@ -381,7 +385,9 @@
   }
 
   function catTitle(c) {
-    return esc(c.name) + (c.nameEn ? ' <span class="en">(' + esc(c.nameEn) + ')</span>' : '');
+    // Nama kedua dalam kurung: nameAlt (terjemahan) atau nameEn (istilah Inggris).
+    var alt = c.nameAlt || c.nameEn;
+    return esc(c.name) + (alt ? ' <span class="en">(' + esc(alt) + ')</span>' : '');
   }
 
   // ---------- Grafik hasil (hanya di layar, tidak ikut PDF) ----------
@@ -554,6 +560,87 @@
       keepTogether(t.othersTitle || "Kategori lainnya", others);
   }
 
+  // ---------- Skala Likert (misalnya Big Five) ----------
+  // Pilihan ke-i bernilai i+1 (1–5); soal "reverse" dibalik (5–1).
+  // Skor tiap kategori diubah ke 0–100% dari rentang skala, lalu diberi pita
+  // (scoring.bands) seperti Rendah/Sedang/Tinggi.
+  function tallyLikert(t, s) {
+    var size = t.scoring.scale.length;
+    var sum = {}, n = {};
+    t.categories.forEach(function (c) { sum[c.code] = 0; n[c.code] = 0; });
+    t.questions.forEach(function (q, qi) {
+      var a = s.answers[qi];
+      if (a === null || a === undefined) return;
+      sum[q.code] += q.reverse ? size - a : a + 1;
+      n[q.code] += 1;
+    });
+    var pct = {};
+    t.categories.forEach(function (c) {
+      var k = n[c.code] || 1;
+      pct[c.code] = Math.round(((sum[c.code] - k) / (k * (size - 1))) * 100);
+    });
+    return pct;
+  }
+  function likertBand(t, p) {
+    var bands = t.scoring.bands;
+    for (var i = 0; i < bands.length; i++) if (p <= bands[i].max) return bands[i];
+    return bands[bands.length - 1];
+  }
+
+  function resultLikert(t, s) {
+    var pct = tallyLikert(t, s);
+    var cats = t.categories;
+    var ranked = cats.slice().sort(function (a, b) { return pct[b.code] - pct[a.code]; });
+    // Sifat menonjol: dua teratas, ditambah sifat lain yang skornya sama dengan yang ke-2.
+    var top = ranked.filter(function (c, i) { return i < 2 || pct[c.code] === pct[ranked[1].code]; });
+
+    var ticks = t.scoring.bands.slice(0, -1).map(function (b) {
+      return '<i style="left:' + (b.max + 0.5) + '%"></i>';
+    }).join("");
+    var bars = cats.map(function (c) {
+      var p = pct[c.code], band = likertBand(t, p);
+      return '<div class="bar-row avoid-break">' +
+        '<div class="bar-top"><span class="name"><span class="dot" style="background:' + esc(c.color) + '"></span>' + catTitle(c) + '</span>' +
+        '<span>' + p + '% · ' + esc(band.label) + '</span></div>' +
+        '<div class="bar likert-bar"><span style="width:' + p + '%;background:' + esc(c.color) + '"></span>' + ticks + '</div></div>';
+    }).join("");
+
+    var cards = cats.map(function (c) {
+      var p = pct[c.code], band = likertBand(t, p), info = (c.bands && c.bands[band.key]) || {};
+      var secs = [];
+      if (info.summary) secs.push({ title: "Skormu " + band.label.toLowerCase() + " (" + p + "%)", text: info.summary });
+      if (info.traits) secs.push({ title: "Ciri-cirinya", list: info.traits });
+      var pair = [];
+      if (info.strengths) pair.push({ title: "Kekuatan", tone: "strength", list: info.strengths });
+      if (info.challenges) pair.push({ title: "Tantangan", tone: "weakness", list: info.challenges });
+      return '<div class="card explain avoid-break" style="border-top:4px solid ' + esc(c.color) + '">' +
+        '<h2 style="margin-top:0">' + esc(c.code) + ' · ' + catTitle(c) + '</h2>' +
+        (c.about ? '<p class="muted small">' + esc(c.about) + '</p>' : '') +
+        explainBlock({ sections: secs }) +
+        (pair.length ? '<div class="two-col">' + explainBlock({ sections: pair }) + '</div>' : '') + '</div>';
+    });
+
+    var summary = top.map(function (c) {
+      var info = c.bands && c.bands[likertBand(t, pct[c.code]).key];
+      return info && info.summary ? esc(info.summary) : "";
+    }).filter(Boolean).join(" ");
+
+    var names = top.map(function (c) { return esc(c.name); });
+    var headline = names.length > 1 ? names.slice(0, -1).join(", ") + " & " + names[names.length - 1] : names[0];
+    if (top.length === cats.length) {
+      // Semua skor sama: tidak ada yang lebih menonjol.
+      headline = esc(t.balancedTitle || "Profil seimbang");
+      summary = esc(t.balancedText || "Skor semua kategorimu sama.");
+    }
+    return '<div class="card hero avoid-break"><p class="label">' + esc(t.resultNoun || "Sifat paling menonjol") + '</p>' +
+        '<p class="big">' + headline + '</p>' +
+        (summary ? '<p>' + summary + '</p>' : '') + '</div>' +
+      '<div class="card avoid-break"><h2 style="margin-top:0">' + esc(t.profileTitle || "Profil") + '</h2>' + bars +
+        (t.readingGuide ? '<p class="muted small">' + esc(t.readingGuide) + '</p>' : '') +
+        (t.attribution && t.attributionBeforeDetails ? '<p class="note avoid-break pdf-only">' + esc(t.attribution) + '</p>' : '') + '</div>' +
+      keepTogether(t.detailsTitle || "Penjelasan tiap kategori", cards);
+  }
+
   function resultDimensions(t, s) {
     var r = tally(t, s);
     var cm = categoryMap(t);
@@ -579,10 +666,12 @@
     }).filter(Boolean);
 
     return '<div class="card hero avoid-break"><p class="label">' + esc(t.resultNoun || "tipe") + '</p>' +
-        '<p class="big">' + esc(type) + (typeInfo && typeInfo.name ? ' · ' + esc(typeInfo.name) : '') + '</p>' +
+        '<p class="big">' + esc(type) + (typeInfo && typeInfo.name ? ' · ' + catTitle(typeInfo) : '') + '</p>' +
         (typeInfo && typeInfo.summary ? '<p>' + esc(typeInfo.summary) + '</p>' : '') + '</div>' +
-      '<div class="card"><h2 style="margin-top:0">Kecenderungan per dimensi</h2>' + rows + '</div>' +
-      (typeInfo && typeInfo.sections ? '<div class="card explain">' + explainBlock(typeInfo) + '</div>' : '') +
+      '<div class="card avoid-break"><h2 style="margin-top:0">Kecenderungan per dimensi</h2>' + rows +
+        (t.readingGuide ? '<p class="muted small">' + esc(t.readingGuide) + '</p>' : '') +
+        (t.attribution && t.attributionBeforeDetails ? '<p class="note avoid-break pdf-only">' + esc(t.attribution) + '</p>' : '') + '</div>' +
+      (typeInfo && typeInfo.sections ? keepTogether("Penjelasan tipe " + type, ['<div class="card explain">' + explainBlock(typeInfo) + '</div>']) : '') +
       keepTogether("Penjelasan tiap huruf", letters);
   }
 
