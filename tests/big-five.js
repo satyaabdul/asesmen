@@ -98,7 +98,7 @@
     title: "Tes Big Five",
     subtitle: "Lihat profil lima sifat utama kepribadianmu: Openness, Conscientiousness, Extraversion, Agreeableness, dan Neuroticism.",
     duration: "8–10 menit",
-    theme: { light: "#1F7A4D", dark: "#86E0AE" },
+    theme: { light: "var(--plum)", text: "var(--putih)", dark: "#6B2D57" },
     shuffleOptions: false,
     intro: "Big Five adalah model kepribadian yang paling banyak dipakai dalam penelitian psikologi. Tes ini tidak mengelompokkanmu ke dalam satu tipe, tapi memetakan seberapa kuat kelima sifat utama ada dalam dirimu.",
     instructions: [
@@ -126,7 +126,7 @@
     attribution: "Butir soal diadaptasi dari IPIP Big-Five Factor Markers (Goldberg, 1992) dalam International Personality Item Pool (ipip.ori.org), yang berstatus domain publik.",
     categories: [
       {
-        code: "O", name: "Openness", nameAlt: "Keterbukaan", color: "#8B5CC4",
+        code: "O", name: "Openness", nameAlt: "Keterbukaan", color: "var(--d-raspberry)",
         about: "Seberapa besar minatmu pada ide baru, imajinasi, dan hal-hal yang belum pernah dicoba.",
         bands: {
           high: band("Kamu cenderung imajinatif, ingin tahu, dan senang dengan ide-ide baru.",
@@ -144,7 +144,7 @@
         }
       },
       {
-        code: "C", name: "Conscientiousness", nameAlt: "Kesungguhan", color: "#3D6FA8",
+        code: "C", name: "Conscientiousness", nameAlt: "Kesungguhan", color: "var(--d-plum)",
         about: "Seberapa teratur, teliti, dan bertanggung jawab kamu dalam menjalani tugas dan tujuan.",
         bands: {
           high: band("Kamu cenderung teratur, teliti, dan bisa diandalkan.",
@@ -162,7 +162,7 @@
         }
       },
       {
-        code: "E", name: "Extraversion", nameAlt: "Ekstraversi", color: "#E8773A",
+        code: "E", name: "Extraversion", nameAlt: "Ekstraversi", color: "var(--d-kuning)",
         about: "Seberapa besar kamu mendapat energi dari interaksi sosial dan keramaian.",
         bands: {
           high: band("Kamu cenderung ramah, aktif, dan bersemangat di tengah orang banyak.",
@@ -180,7 +180,7 @@
         }
       },
       {
-        code: "A", name: "Agreeableness", nameAlt: "Keramahan", color: "#2F9E6E",
+        code: "A", name: "Agreeableness", nameAlt: "Keramahan", color: "var(--d-koral)",
         about: "Seberapa besar kepedulian, kehangatan, dan keinginanmu menjaga hubungan baik dengan orang lain.",
         bands: {
           high: band("Kamu cenderung hangat, peduli, dan mudah berempati.",
@@ -198,7 +198,7 @@
         }
       },
       {
-        code: "N", name: "Neuroticism", nameAlt: "Kepekaan Emosi", color: "#D0567A",
+        code: "N", name: "Neuroticism", nameAlt: "Kepekaan Emosi", color: "var(--d-lembut)",
         about: "Seberapa mudah kamu merasakan emosi negatif seperti cemas, stres, atau sedih. Skor tinggi bukan berarti buruk, tapi menunjukkan perasaanmu lebih mudah naik-turun.",
         bands: {
           high: band("Kamu cenderung peka secara emosional dan mudah merasakan cemas atau stres.",

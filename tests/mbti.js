@@ -87,7 +87,7 @@
     title: "Tes MBTI",
     subtitle: "Kenali tipe kepribadianmu dari 16 kombinasi empat pasang kecenderungan.",
     duration: "8–10 menit",
-    theme: { light: "#0B6E99", dark: "#7DD3FC" },
+    theme: { light: "var(--raspberry)", text: "var(--putih)" },
     intro: "Tes ini memetakan kecenderunganmu pada empat pasang sifat: dari mana kamu mendapat energi, bagaimana kamu menangkap informasi, bagaimana kamu mengambil keputusan, dan bagaimana kamu mengatur hidup sehari-hari. Gabungan keempatnya membentuk salah satu dari 16 tipe kepribadian.",
     instructions: [
       "Ada 44 nomor, masing-masing berisi 2 pilihan. Pilih SATU yang paling menggambarkan dirimu.",
@@ -101,35 +101,35 @@
     attributionBeforeDetails: true,
     attribution: "Konsep 16 tipe kepribadian berasal dari Myers-Briggs Type Indicator (MBTI), yang dikembangkan dari teori tipe psikologis Carl Jung. Soal di tes ini disusun sendiri dan bukan instrumen resmi MBTI.",
     categories: [
-      { code: "E", name: "Extraversion", nameAlt: "Ekstrovert", color: "#E07A5F", sections: [
+      { code: "E", name: "Extraversion", nameAlt: "Ekstrovert", color: "var(--d-koral)", sections: [
         { title: "Artinya", text: "Kamu cenderung mendapat energi dari interaksi dan kegiatan di luar diri. Kamu lebih mudah berpikir sambil berbicara." },
         { title: "Ciri-cirinya", list: ["Senang bertemu dan mengobrol dengan banyak orang.", "Cepat bertindak dan menyampaikan pendapat.", "Merasa jenuh jika terlalu lama sendirian."] }
       ]},
-      { code: "I", name: "Introversion", nameAlt: "Introvert", color: "#3D85C6", sections: [
+      { code: "I", name: "Introversion", nameAlt: "Introvert", color: "var(--d-plum)", sections: [
         { title: "Artinya", text: "Kamu cenderung mendapat energi dari waktu tenang dan dunia batinmu. Kamu lebih suka berpikir dulu sebelum berbicara." },
         { title: "Ciri-cirinya", list: ["Nyaman dengan sedikit teman yang dekat.", "Lebih banyak mendengarkan dan mengamati.", "Butuh waktu sendiri setelah banyak berinteraksi."] }
       ]},
-      { code: "S", name: "Sensing", nameAlt: "Konkret", color: "#C9A227", sections: [
+      { code: "S", name: "Sensing", nameAlt: "Konkret", color: "var(--d-kuning)", sections: [
         { title: "Artinya", text: "Kamu cenderung memperhatikan fakta, detail, dan hal-hal nyata yang bisa dilihat dan dialami." },
         { title: "Ciri-cirinya", list: ["Praktis dan realistis.", "Teliti dan ingat detail.", "Lebih percaya pada pengalaman daripada teori."] }
       ]},
-      { code: "N", name: "Intuition", nameAlt: "Intuitif", color: "#2A9D8F", sections: [
+      { code: "N", name: "Intuition", nameAlt: "Intuitif", color: "var(--d-raspberry)", sections: [
         { title: "Artinya", text: "Kamu cenderung memperhatikan pola, makna, dan kemungkinan di balik apa yang terlihat." },
         { title: "Ciri-cirinya", list: ["Imajinatif dan kaya ide.", "Fokus pada gambaran besar dan masa depan.", "Senang dengan hal baru dan konsep yang abstrak."] }
       ]},
-      { code: "T", name: "Thinking", nameAlt: "Logis", color: "#5B6BB5", sections: [
+      { code: "T", name: "Thinking", nameAlt: "Logis", color: "var(--d-plum)", sections: [
         { title: "Artinya", text: "Kamu cenderung mengambil keputusan berdasarkan logika, prinsip, dan pertimbangan yang objektif." },
         { title: "Ciri-cirinya", list: ["Mengutamakan keadilan dan konsistensi.", "Lugas saat memberi pendapat.", "Menimbang untung-rugi sebelum memutuskan."] }
       ]},
-      { code: "F", name: "Feeling", nameAlt: "Perasa", color: "#D46A92", sections: [
+      { code: "F", name: "Feeling", nameAlt: "Perasa", color: "var(--d-koral)", sections: [
         { title: "Artinya", text: "Kamu cenderung mengambil keputusan berdasarkan nilai-nilai pribadi dan dampaknya pada orang lain." },
         { title: "Ciri-cirinya", list: ["Peka terhadap perasaan orang lain.", "Mengutamakan keharmonisan.", "Mudah berempati dan menghargai orang."] }
       ]},
-      { code: "J", name: "Judging", nameAlt: "Terstruktur", color: "#6B7A8F", sections: [
+      { code: "J", name: "Judging", nameAlt: "Terstruktur", color: "var(--d-raspberry)", sections: [
         { title: "Artinya", text: "Kamu cenderung menyukai keteraturan, rencana yang jelas, dan keputusan yang tuntas." },
         { title: "Ciri-cirinya", list: ["Senang membuat jadwal dan daftar.", "Menyelesaikan tugas sebelum tenggat.", "Merasa tenang saat semuanya sudah pasti."] }
       ]},
-      { code: "P", name: "Perceiving", nameAlt: "Fleksibel", color: "#E0A040", sections: [
+      { code: "P", name: "Perceiving", nameAlt: "Fleksibel", color: "var(--d-kuning)", sections: [
         { title: "Artinya", text: "Kamu cenderung fleksibel, terbuka pada banyak pilihan, dan suka menyesuaikan diri dengan keadaan." },
         { title: "Ciri-cirinya", list: ["Mudah beradaptasi dengan perubahan.", "Senang mencoba hal baru secara spontan.", "Lebih bersemangat saat tenggat sudah dekat."] }
       ]}

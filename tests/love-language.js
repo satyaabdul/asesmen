@@ -42,7 +42,7 @@
     title: "Tes Love Language",
     subtitle: "Cari tahu cara yang paling membuatmu merasa disayang oleh pasangan.",
     duration: "5–7 menit",
-    theme: { light: "#B83A68", dark: "#F291B2" },
+    theme: { light: "var(--koral)", text: "var(--tinta)" },
     chart: { type: "radar" },
     intro: "Setiap orang bisa merasa disayang lewat banyak cara. Tes ini membantumu melihat cara mana yang paling terasa bermakna buatmu, supaya lebih mudah dibicarakan bersama pasangan.",
     instructions: [
@@ -61,7 +61,7 @@
         code: "A",
         name: "Kata-kata Penghargaan",
         nameEn: "Words of Affirmation",
-        color: "#E07A5F",
+        color: "var(--d-raspberry)",
         summary: "Kamu paling merasa disayang lewat kata-kata yang tulus: pujian, terima kasih, dan dorongan semangat.",
         sections: [
           { title: "Artinya", text: "Buatmu, kata-kata bukan basa-basi. Ucapan seperti \"makasih ya\", \"aku bangga sama kamu\", atau \"aku sayang kamu\" adalah bukti bahwa kamu dilihat dan dihargai. Kata-kata yang baik bisa bertahan lama di ingatanmu." },
@@ -88,7 +88,7 @@
         code: "B",
         name: "Waktu Berkualitas",
         nameEn: "Quality Time",
-        color: "#3D85C6",
+        color: "var(--d-plum)",
         summary: "Kamu paling merasa disayang saat mendapat perhatian penuh dan waktu bersama yang benar-benar hadir.",
         sections: [
           { title: "Artinya", text: "Yang penting bukan lamanya waktu, tapi kehadirannya. Ngobrol tanpa distraksi, melakukan sesuatu bersama, dan merasa sungguh-sungguh didengarkan adalah cara utamamu merasakan kedekatan." },
@@ -115,7 +115,7 @@
         code: "C",
         name: "Menerima Hadiah",
         nameEn: "Receiving Gifts",
-        color: "#C9A227",
+        color: "var(--d-kuning)",
         summary: "Kamu paling merasa disayang lewat hadiah sebagai tanda bahwa kamu diingat dan dipikirkan.",
         sections: [
           { title: "Artinya", text: "Nilai hadiah bagimu bukan pada harganya, melainkan pada pesan \"aku memikirkanmu\". Oleh-oleh kecil, bunga di hari biasa, atau barang yang dipilih dengan cermat bisa terasa sangat bermakna." },
@@ -142,7 +142,7 @@
         code: "D",
         name: "Bantuan Nyata",
         nameEn: "Acts of Service",
-        color: "#2A9D8F",
+        color: "var(--d-koral)",
         summary: "Kamu paling merasa disayang lewat tindakan nyata yang meringankan bebanmu.",
         sections: [
           { title: "Artinya", text: "Buatmu, rasa sayang terlihat dari apa yang dilakukan, bukan hanya apa yang diucapkan. Bantuan tanpa diminta, apalagi saat kamu lelah atau stres, terasa seperti pelukan." },
@@ -169,7 +169,7 @@
         code: "E",
         name: "Sentuhan Fisik",
         nameEn: "Physical Touch",
-        color: "#B5649E",
+        color: "var(--d-lembut)",
         summary: "Kamu paling merasa disayang lewat sentuhan: pelukan, gandengan, dan kedekatan fisik.",
         sections: [
           { title: "Artinya", text: "Sentuhan memberimu rasa aman dan terhubung, sering lebih kuat daripada kata-kata. Pelukan saat bertemu, gandengan saat berjalan, atau duduk berdekatan bisa menenangkanmu." },

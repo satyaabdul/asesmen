@@ -80,17 +80,14 @@
   function forceLight() { root.setAttribute("data-theme", "light"); }
 
   // ---------- Warna per tes ----------
-  function rgba(hex, alpha) {
-    var n = parseInt(hex.slice(1), 16);
-    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")";
-  }
+  // theme: { light, text, dark, darkText } — warna bidang kartu/hasil dan teks di atasnya,
+  // untuk mode terang dan gelap. Nilainya boleh kode warna atau token CSS, misalnya "var(--plum)".
   function toneVars(t) {
     var th = t && t.theme;
     if (!th) return {};
-    var dark = th.dark || th.light;
     return {
-      "--tone": th.light, "--tone-soft": rgba(th.light, 0.1),
-      "--tone-dark": dark, "--tone-soft-dark": rgba(dark, 0.16)
+      "--tone": th.light, "--on-tone": th.text || "var(--putih)",
+      "--tone-dark": th.dark || th.light, "--on-tone-dark": th.darkText || th.text || "var(--putih)"
     };
   }
   function toneStyle(t) {
@@ -100,7 +97,7 @@
   function setPage(kind, t) {
     document.body.setAttribute("data-page", kind);
     var v = toneVars(t);
-    ["--tone", "--tone-soft", "--tone-dark", "--tone-soft-dark"].forEach(function (k) {
+    ["--tone", "--on-tone", "--tone-dark", "--on-tone-dark"].forEach(function (k) {
       if (v[k]) root.style.setProperty(k, v[k]); else root.style.removeProperty(k);
     });
     var link = document.getElementById("home-link");
@@ -400,8 +397,9 @@
     if (type === "donut") return donutChart(cats, r);
     return "";
   }
-  function svgWrap(label, w, h, inner) {
-    return '<svg class="chart no-pdf" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label) + '">' + inner + '</svg>';
+  // Grafik SVG. Saat membuat PDF, grafik diubah sementara menjadi gambar (lihat chartsToImages).
+  function svgWrap(label, w, h, inner, extraClass) {
+    return '<svg class="chart' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label) + '">' + inner + '</svg>';
   }
   function chartLabel(x, y, anchor, lines, value) {
     var sx = x.toFixed(1);
@@ -431,7 +429,7 @@
       var dx = l[0] - cx, dy = l[1] - cy;
       var anchor = Math.abs(dx) < 5 ? "middle" : dx > 0 ? "start" : "end";
       axes += '<line class="chart-grid" x1="' + cx + '" y1="' + cy + '" x2="' + end[0].toFixed(1) + '" y2="' + end[1].toFixed(1) + '"/>';
-      dots += '<circle class="chart-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="' + esc(c.color) + '">' +
+      dots += '<circle class="chart-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" style="fill:' + esc(c.color) + '">' +
         '<title>' + esc(c.name + ": " + score) + '</title></circle>';
       labels += chartLabel(l[0], l[1] + (dy < -R ? -18 : dy > 0 ? 12 : -12), anchor,
         anchor === "middle" ? [c.name] : c.name.split(" "), score);
@@ -446,7 +444,7 @@
     shown.forEach(function (c) {
       var f = r.counts[c.code] / total, pct = Math.round(f * 100) + "%";
       var mid = -Math.PI / 2 + (acc + f / 2) * 2 * Math.PI;
-      rings += '<circle class="chart-slice" cx="' + cx + '" cy="' + cy + '" r="' + R + '" stroke="' + esc(c.color) + '" stroke-dasharray="' +
+      rings += '<circle class="chart-slice" cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="stroke:' + esc(c.color) + '" stroke-dasharray="' +
         (f * C - gap).toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(' + (acc * 360 - 90).toFixed(2) + ' ' + cx + ' ' + cy + ')">' +
         '<title>' + esc(c.name + ": " + pct) + '</title></circle>';
       labels.push({ c: c, pct: pct, right: Math.cos(mid) >= 0, x: cx + Math.cos(mid) * 88, y: cy + Math.sin(mid) * 88 });
@@ -614,7 +612,7 @@
       if (info.strengths) pair.push({ title: "Kekuatan", tone: "strength", list: info.strengths });
       if (info.challenges) pair.push({ title: "Tantangan", tone: "weakness", list: info.challenges });
       return '<div class="card explain avoid-break" style="border-top:4px solid ' + esc(c.color) + '">' +
-        '<h2 style="margin-top:0">' + esc(c.code) + ' · ' + catTitle(c) + '</h2>' +
+        '<h2 style="margin-top:0">' + (t.showCodes === false ? '' : esc(c.code) + ' · ') + catTitle(c) + '</h2>' +
         (c.about ? '<p class="muted small">' + esc(c.about) + '</p>' : '') +
         explainBlock({ sections: secs }) +
         (pair.length ? '<div class="two-col">' + explainBlock({ sections: pair }) + '</div>' : '') + '</div>';
@@ -632,13 +630,66 @@
       headline = esc(t.balancedTitle || "Profil seimbang");
       summary = esc(t.balancedText || "Skor semua kategorimu sama.");
     }
-    return '<div class="card hero avoid-break"><p class="label">' + esc(t.resultNoun || "Sifat paling menonjol") + '</p>' +
+
+    // Peta wilayah (opsional): dua kategori sebagai sumbu x dan y, misalnya
+    // attachment anxiety dan avoidance. Hasil dibaca sebagai titik di peta;
+    // wilayah terdekat hanya dipakai sebagai nama untuk posisi itu.
+    var reg = t.regions, regionHtml = "", mapHtml = "";
+    if (reg) {
+      var px = pct[reg.x], py = pct[reg.y];
+      var key = (px > reg.split ? "1" : "0") + (py > reg.split ? "1" : "0");
+      var area = reg.areas[key];
+      var near = Math.abs(px - reg.split) <= (reg.near || 0) || Math.abs(py - reg.split) <= (reg.near || 0);
+      headline = catTitle(area);
+      summary = esc(area.summary || "") + (near && reg.nearText ? " " + esc(reg.nearText) : "");
+      mapHtml = regionMap(t, reg, px, py, key);
+      regionHtml = keepTogether(reg.detailsTitle || "Penjelasan wilayah", [
+        '<div class="card explain avoid-break" style="border-top:4px solid var(--surface)">' +
+        '<h2 style="margin-top:0">' + catTitle(area) + '</h2>' + explainBlock(area) + '</div>'
+      ]);
+    }
+
+    var heroHtml = '<div class="card hero avoid-break"><p class="label">' + esc((reg && reg.label) || t.resultNoun || "Sifat paling menonjol") + '</p>' +
         '<p class="big">' + headline + '</p>' +
-        (summary ? '<p>' + summary + '</p>' : '') + '</div>' +
-      '<div class="card avoid-break"><h2 style="margin-top:0">' + esc(t.profileTitle || "Profil") + '</h2>' + bars +
+        (summary ? '<p>' + summary + '</p>' : '') + '</div>';
+    var profileHtml = '<div class="card avoid-break"><h2 style="margin-top:0">' + esc(t.profileTitle || "Profil") + '</h2>' + mapHtml + bars +
         (t.readingGuide ? '<p class="muted small">' + esc(t.readingGuide) + '</p>' : '') +
-        (t.attribution && t.attributionBeforeDetails ? '<p class="note avoid-break pdf-only">' + esc(t.attribution) + '</p>' : '') + '</div>' +
+        (t.attribution && t.attributionBeforeDetails ? '<p class="note avoid-break pdf-only">' + esc(t.attribution) + '</p>' : '') + '</div>';
+    // regions.mapFirst: peta tampil lebih dulu, lalu kartu hasil di bawahnya.
+    return (reg && reg.mapFirst ? profileHtml + heroHtml : heroHtml + profileHtml) +
+      regionHtml +
       keepTogether(t.detailsTitle || "Penjelasan tiap kategori", cards);
+  }
+
+  // Peta dua sumbu: x dan y 0–100%, garis tengah putus-putus di reg.split,
+  // nama wilayah di luar bingkai, dan titik posisi pengguna. Hanya di layar.
+  function regionMap(t, reg, px, py, key) {
+    var cm = categoryMap(t);
+    var x0 = 48, y0 = 30, size = 280, x1 = x0 + size, y1 = y0 + size;
+    function X(v) { return x0 + (v / 100) * size; }
+    function Y(v) { return y1 - (v / 100) * size; }
+    var mx = X(reg.split), my = Y(reg.split);
+    var boxes = { "00": [x0, my, mx, y1], "10": [mx, my, x1, y1], "01": [x0, y0, mx, my], "11": [mx, y0, x1, my] };
+    var inner = "";
+    Object.keys(boxes).forEach(function (k) {
+      var b = boxes[k], a = reg.areas[k];
+      var mine = k === key;
+      inner += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + (b[2] - b[0]) + '" height="' + (b[3] - b[1]) + '" class="region' + (mine ? ' region-mine' : '') + '"/>';
+      var right = k.charAt(0) === "1", topSide = k.charAt(1) === "1";
+      // Nama wilayah di luar bingkai (atas untuk wilayah atas, bawah untuk wilayah bawah)
+      // supaya tidak tertutup titik posisi.
+      var tx = right ? b[2] - 4 : b[0] + 4, ty = topSide ? y0 - 10 : y1 + 22;
+      inner += '<text x="' + tx + '" y="' + ty + '" text-anchor="' + (right ? "end" : "start") + '" class="chart-name region-text' + (mine ? ' region-label-mine' : '') + '">' + esc(a.name) + '</text>';
+    });
+    inner += '<line x1="' + mx + '" y1="' + y0 + '" x2="' + mx + '" y2="' + y1 + '" class="region-split"/>' +
+      '<line x1="' + x0 + '" y1="' + my + '" x2="' + x1 + '" y2="' + my + '" class="region-split"/>' +
+      '<rect x="' + x0 + '" y="' + y0 + '" width="' + size + '" height="' + size + '" class="region-frame"/>' +
+      '<text x="' + (x0 + size / 2) + '" y="' + (y1 + 50) + '" text-anchor="middle" class="chart-value region-text">' + esc(cm[reg.x].name) + ' →</text>' +
+      '<text x="' + (x0 - 18) + '" y="' + (y0 + size / 2) + '" text-anchor="middle" class="chart-value region-text" transform="rotate(-90 ' + (x0 - 18) + ' ' + (y0 + size / 2) + ')">' + esc(cm[reg.y].name) + ' →</text>' +
+      // Titik dijaga tetap di dalam bingkai, juga untuk skor 0% atau 100%.
+      '<circle cx="' + Math.min(x1 - 12, Math.max(x0 + 12, X(px))).toFixed(1) + '" cy="' + Math.min(y1 - 12, Math.max(y0 + 12, Y(py))).toFixed(1) + '" r="9" class="region-dot"/>';
+    var label = "Peta posisimu: " + cm[reg.x].name + " " + px + "%, " + cm[reg.y].name + " " + py + "%, paling dekat dengan wilayah " + reg.areas[key].name + ".";
+    return svgWrap(label, x1 + 12, y1 + 60, inner, "chart-map");
   }
 
   function resultDimensions(t, s) {
@@ -676,6 +727,66 @@
   }
 
   // ---------- PDF ----------
+  // ---------- Grafik untuk PDF ----------
+  // html2canvas tidak bisa menggambar SVG yang gayanya berasal dari CSS (warna token,
+  // garis, ukuran huruf) dan yang hanya punya viewBox. Jadi sebelum PDF dibuat, setiap
+  // grafik digambar ulang menjadi PNG: gaya hasil hitungan browser ditanam ke tiap
+  // elemen, ukurannya ditetapkan, lalu SVG ditukar dengan gambar itu. Setelah PDF
+  // selesai, SVG aslinya dikembalikan. Huruf di dalam gambar memakai huruf sistem,
+  // karena SVG yang dijadikan gambar tidak bisa memuat Plus Jakarta Sans.
+  var SVG_STYLE_PROPS = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-dasharray",
+    "stroke-linejoin", "stroke-linecap", "opacity", "font-size", "font-weight", "font-family"];
+  function svgToImage(svg) {
+    return new Promise(function (resolve) {
+      var box = svg.getBoundingClientRect();
+      if (!box.width || !box.height) { resolve(null); return; }
+      var clone = svg.cloneNode(true);
+      var from = svg.querySelectorAll("*"), to = clone.querySelectorAll("*");
+      for (var i = 0; i < from.length; i++) {
+        var cs = window.getComputedStyle(from[i]);
+        SVG_STYLE_PROPS.forEach(function (prop) {
+          var v = cs.getPropertyValue(prop);
+          if (v) to[i].style.setProperty(prop, v);
+        });
+      }
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("width", box.width);
+      clone.setAttribute("height", box.height);
+      var src = new Image();
+      src.onload = function () {
+        var scale = 3, canvas = document.createElement("canvas");
+        canvas.width = Math.round(box.width * scale);
+        canvas.height = Math.round(box.height * scale);
+        canvas.getContext("2d").drawImage(src, 0, 0, canvas.width, canvas.height);
+        var img = document.createElement("img");
+        img.className = (svg.getAttribute("class") || "chart") + " chart-img";
+        img.alt = svg.getAttribute("aria-label") || "";
+        img.style.width = box.width + "px";
+        img.onload = function () { resolve({ svg: svg, img: img }); };
+        img.onerror = function () { resolve(null); };
+        try { img.src = canvas.toDataURL("image/png"); } catch (e) { resolve(null); }
+      };
+      src.onerror = function () { resolve(null); };
+      src.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    });
+  }
+  // Menukar semua grafik dengan gambar. Mengembalikan fungsi untuk menukarnya kembali.
+  // Grafik yang gagal diubah disembunyikan dari PDF, bukan digambar rusak.
+  function chartsToImages(el) {
+    var svgs = Array.prototype.slice.call(el.querySelectorAll("svg.chart"));
+    return Promise.all(svgs.map(svgToImage)).then(function (results) {
+      var swaps = [], hidden = [];
+      results.forEach(function (r, i) {
+        if (r) { r.svg.parentNode.replaceChild(r.img, r.svg); swaps.push(r); }
+        else { svgs[i].style.display = "none"; hidden.push(svgs[i]); }
+      });
+      return function undo() {
+        swaps.forEach(function (r) { if (r.img.parentNode) r.img.parentNode.replaceChild(r.svg, r.img); });
+        hidden.forEach(function (svg) { svg.style.display = ""; });
+      };
+    });
+  }
+
   function downloadPdf(t, s) {
     var el = document.getElementById("report");
     var scrollBack = window.scrollY;
@@ -688,7 +799,9 @@
     var btn = document.getElementById("pdf");
     if (btn) { btn.disabled = true; btn.textContent = "Menyiapkan PDF…"; }
 
+    var undoCharts = function () {};
     function restore() {
+      undoCharts();
       Array.prototype.forEach.call(details, function (d, i) { d.open = prev[i]; });
       document.body.classList.remove("pdf-mode");
       applyTheme();
@@ -709,14 +822,17 @@
     // tidak terpotong. Jika scale diubah, pastikan 1020 * scale tetap bulat.
     var MM = 25.4 / 96;
     var side = (210 - 700.1 * MM) / 2;
-    window.html2pdf().set({
-      margin: [12, side, 297 - 12 - 1020.2 * MM, side],
-      filename: filename,
-      image: { type: "jpeg", quality: 0.95 },
-      html2canvas: { scale: 1.6, scrollX: 0, scrollY: 0, backgroundColor: "#ffffff" },
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"], avoid: [".avoid-break", ".bar-row", "li", "h2", "h3"] }
-    }).from(el).save().then(function () { s.pdfSaved = true; saveStore(); restore(); }, function () { restore(); window.print(); });
+    chartsToImages(el).then(function (undo) {
+      undoCharts = undo;
+      window.html2pdf().set({
+        margin: [12, side, 297 - 12 - 1020.2 * MM, side],
+        filename: filename,
+        image: { type: "jpeg", quality: 0.95 },
+        html2canvas: { scale: 1.6, scrollX: 0, scrollY: 0, backgroundColor: "#ffffff" },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"], avoid: [".avoid-break", ".bar-row", "li", "h2", "h3"] }
+      }).from(el).save().then(function () { s.pdfSaved = true; saveStore(); restore(); }, function () { restore(); window.print(); });
+    });
   }
 
   // ---------- Mulai ----------
