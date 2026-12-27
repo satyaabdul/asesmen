@@ -69,7 +69,7 @@
     title: "Tes Personality Plus",
     subtitle: "Kenali temperamen dominanmu: Sanguinis, Koleris, Melankolis, atau Plegmatis.",
     duration: "10–15 menit",
-    theme: { light: "#4A54B8", dark: "#A5AEFF" },
+    theme: { light: "var(--kuning)", text: "var(--tinta)" },
     // Urutan potongan donat: oranye dan merah dipisah supaya mudah dibedakan.
     chart: { type: "donut", order: ["S", "M", "C", "P"] },
     intro: "Tes ini memetakan kecenderungan temperamenmu lewat 40 soal: 20 tentang kekuatan dan 20 tentang kelemahan. Hasilnya membantumu memahami gaya bawaanmu dalam bekerja, berelasi, dan menghadapi tekanan.",
@@ -112,7 +112,7 @@
         code: "S",
         name: "Sanguinis",
         nameEn: "Si Populer",
-        color: "#E8773A",
+        color: "var(--d-kuning)",
         summary: "Kamu cenderung ceria, ekspresif, dan mudah bergaul. Kamu membawa energi dan keceriaan ke mana pun kamu pergi.",
         sections: [
           { title: "Gambaran umum", text: "Sanguinis hidup dari interaksi. Kamu senang bercerita, mudah akrab dengan orang baru, dan bisa menghidupkan suasana. Kebutuhan terdalammu adalah perhatian, penerimaan, dan kesenangan." },
@@ -127,7 +127,7 @@
         code: "C",
         name: "Koleris",
         nameEn: "Si Kuat",
-        color: "#C94040",
+        color: "var(--d-koral)",
         summary: "Kamu cenderung tegas, berorientasi tujuan, dan siap memimpin. Kamu suka hasil yang nyata dan cepat.",
         sections: [
           { title: "Gambaran umum", text: "Koleris digerakkan oleh tujuan dan pencapaian. Kamu cepat mengambil keputusan, percaya diri, dan tidak takut tantangan. Kebutuhan terdalammu adalah rasa memegang kendali, pencapaian, dan penghargaan atas hasil kerja." },
@@ -142,7 +142,7 @@
         code: "M",
         name: "Melankolis",
         nameEn: "Si Sempurna",
-        color: "#3D6FA8",
+        color: "var(--d-plum)",
         summary: "Kamu cenderung teliti, mendalam, dan berstandar tinggi. Kamu memikirkan segala sesuatu dengan sungguh-sungguh.",
         sections: [
           { title: "Gambaran umum", text: "Melankolis adalah pemikir yang mendalam. Kamu peka, terorganisasi, dan peduli pada kualitas. Kebutuhan terdalammu adalah keteraturan, ruang untuk berpikir, dan dipahami secara mendalam." },
@@ -157,7 +157,7 @@
         code: "P",
         name: "Plegmatis",
         nameEn: "Si Damai",
-        color: "#3DA875",
+        color: "var(--d-lembut)",
         summary: "Kamu cenderung tenang, sabar, dan mudah diajak bekerja sama. Kamu membawa ketenangan di tengah keributan.",
         sections: [
           { title: "Gambaran umum", text: "Plegmatis adalah penyeimbang. Kamu tenang, sabar, dan menghindari konflik. Kebutuhan terdalammu adalah kedamaian, rasa aman, dan dihargai apa adanya." },
